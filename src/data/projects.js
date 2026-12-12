@@ -201,6 +201,76 @@ export const INITIAL_PROJECTS = [
     ]
   },
   {
+    "id": "p1797112800000",
+    "title": "MMRC 26 - Competition Website",
+    "subtitle": "The official website of the 2026 Micro Mouse Robot Competition, from team registration to a live competition-day system used by 51 teams.",
+    "category": "Web Application",
+    "year": "2026",
+    "description": "MMRC 26 is the website I designed and built for the IEEE RAS HTU Student Chapter's Micro Mouse Robot Competition, held on 5 October 2026 at Al Hussein Technical University. It began as a place for teams to sign up and grew into the competition's home: a rulebook you can flip through, a technical guide to building a micromouse, a maze game, a maze generator, an open day stand and, on the day itself, a live system that ran the event.",
+    "longDescription": "I wrote the first line of the MMRC 26 website in July 2026 and kept building it until the competition wrapped in October. 51 teams registered through it, and on competition day it ran the hall.\n\nWhat it does:\n\n• Team registration with team crests and payment steps\n\n• An interactive 3D rulebook and a rules page whose diagrams generate new mazes and work out scores\n\n• \"Building a micromouse\", a technical guide for first-time teams\n\n• Pac Mouse, a browser maze game with a classic top-down mode and a first-person mode\n\n• A competition-day site with a live call queue, a hall screen, judge tablets, a qualifying table and a knockout bracket that filled in as matches were played\n\n• A post-event wrap-up with results and the photo gallery\n\nOrganised by the IEEE RAS HTU Student Chapter.",
+    "tech": [
+      "Next.js (App Router)",
+      "TypeScript",
+      "Tailwind CSS",
+      "Prisma",
+      "PostgreSQL (Supabase)",
+      "three.js",
+      "Vitest",
+      "Playwright",
+      "Docker",
+      "Vercel"
+    ],
+    "color": "#1a1a2e",
+    "accentColor": "#c9a96e",
+    "link": "https://www.mmrchtu.tech/",
+    "repo": "https://github.com/NAJDAWI-dot/MMRCHTU",
+    "featured": false,
+    "status": "Live",
+    "coverImage": "images/p1797112800000-cover.jpg",
+    "screenshots": [
+      "images/p1797112800000-shot-1.jpg",
+      "images/p1797112800000-shot-2.jpg",
+      "images/p1797112800000-shot-3.jpg",
+      "images/p1797112800000-shot-4.jpg"
+    ],
+    "collaborators": [],
+    "instructor": null
+  },
+  {
+    "id": "p1797112800001",
+    "title": "IEEEXtreme 20.0 - XP Leaderboard",
+    "subtitle": "A live leaderboard for HTU's IEEEXtreme 20.0 hall, following 115 teams through the 24-hour programming competition.",
+    "category": "Web Application",
+    "year": "2026",
+    "description": "The XP Leaderboard is a live scoreboard built for the IEEEXtreme 20.0 programming competition at Al Hussein Technical University, hosted by HTU and the IEEE HTU Branch. It kept 115 teams up to date through the 24 hours with live standings, team search, an XP feed and announcements, all on a single page made for the big screen and for phones.",
+    "longDescription": "Zayed Majali and I designed and engineered the XP Leaderboard for HTU's IEEEXtreme 20.0 site.\n\nWhat it does:\n\n• Pulls live standings from a Google Apps Script backend and refreshes them through the competition\n\n• A top three podium and a full standings table that scrolls itself on the hall screen\n\n• Team search, and a star to follow your own team on your phone\n\n• A running XP feed and timed announcements, such as bonus points for harder problems\n\n• An intro animation and a pixel-style look built around the event's cobra mascot\n\nSponsored by Future Pack, Reflect by Arab Bank and Boardgame Genie.",
+    "tech": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Google Apps Script"
+    ],
+    "color": "#1a1a2e",
+    "accentColor": "#c9a96e",
+    "link": "https://najdawi-dot.github.io/XtremeLeaderboards/",
+    "repo": "https://github.com/NAJDAWI-dot/XtremeLeaderboards",
+    "featured": false,
+    "status": "Live",
+    "coverImage": "images/p1797112800001-cover.jpg",
+    "screenshots": [
+      "images/p1797112800001-shot-1.jpg",
+      "images/p1797112800001-shot-2.jpg"
+    ],
+    "collaborators": [
+      {
+        "name": "Zayed Majali",
+        "role": "Co-developer",
+        "url": "https://www.linkedin.com/in/zayedmajali/"
+      }
+    ],
+    "instructor": null
+  },
+  {
     "title": "Enhanced Reliability Vaccine Delivery Box",
     "subtitle": "A dual-Peltier, RFID-locked cold box engineered to hold Jordan's vaccines at 2–8°C through 43°C summers, with a full auditable temperature trail.",
     "category": "Engineering",
@@ -1222,7 +1292,7 @@ export const INITIAL_PROJECTS = [
     "title": "Sumo Robot",
     "subtitle": "A high-torque autonomous sumo robot engineered for aggressive pushing power, rapid opponent detection, and tactical arena control.",
     "category": "Engineering",
-    "year": "2026",
+    "year": "2025",
     "description": "Our sumo robot is a compact, high-performance autonomous combat robot designed to dominate the sumo arena through speed, power, and intelligent sensing. Built with six JSumo Titan 200 RPM motors, precision line sensors, and opponent detection sensors, the robot combines strong mechanical traction with fast decision-making algorithms. Its aluminum chassis provides durability while maintaining a low center of gravity for maximum stability during pushing battles. The system is controlled by an Espressif Systems ESP32, enabling fast sensor processing and optimized attack strategies for competitive performance.",
     "longDescription": "### Autonomous Sumo Robot Technical Report\n\nThe autonomous sumo robot was developed as a competitive robotics platform optimized for the sumo robot challenge. The main objective of the design is to detect, track, and push opponents out of the ring while maintaining self-positioning inside the arena boundaries.\n\nThe robot’s mechanical system is powered by six JSumo Titan motors rated at 200 RPM. This six-wheel-drive configuration provides high torque distribution, strong traction, and improved pushing force. Each motor is paired with 40 mm JSumo wheels designed for maximum grip, allowing the robot to maintain force during direct collisions and pushing contests.\n\nFor opponent detection, the robot uses three JS200XF infrared distance sensors positioned strategically to maximize field coverage. These sensors allow rapid enemy localization and enable the robot to execute attack maneuvers with minimal reaction time.\n\nBoundary detection is handled through four QTR reflectance sensors mounted underneath the chassis. These sensors continuously monitor the ring surface and detect the white border line, preventing the robot from exiting the arena. Once the edge is detected, the robot executes an immediate retreat-and-reposition sequence.\n\nThe control unit is based on the ESP32 microcontroller, chosen for its high processing speed, low latency, and multiple I/O support. The software architecture uses real-time sensor fusion to combine edge detection and enemy tracking data, making navigation and attack decisions dynamically.\n\nMotor control is managed using two BTS7960 high-current motor drivers, which allow efficient power delivery to the six motors while handling large current loads during pushing phases. The robot is powered by a 12V battery system designed to sustain high-current operation under combat conditions.\n\nStructurally, the robot body is manufactured from aluminum to achieve both strength and weight optimization. The low-profile chassis design lowers the center of gravity, improving balance and reducing the chance of being flipped by opponents. A front blade is integrated into the design to enhance lifting and pushing efficiency by attacking under the opponent’s chassis.\n\nThe software strategy consists of multiple combat modes, including search mode, attack mode, edge recovery mode, and aggressive lock mode. Search mode rotates the robot to locate opponents. Once detected, attack mode engages full forward torque. Edge recovery ensures arena safety, while lock mode maintains maximum pushing pressure once physical contact is made.\n\nThis combination of mechanical power, intelligent sensing, and strategic control creates a highly competitive and efficient sumo robot capable of adapting to dynamic combat situations.\n",
     "tech": [
@@ -2688,23 +2758,39 @@ export const INITIAL_TIMELINE = [
   },
   {
     "id": "t2",
-    "year": "2025 - Present",
+    "year": "2025 - 2026",
     "title": "Public Relations",
     "organization": "IEEE RAS HTU",
     "description": "Managing IEEE RAS HTU Public Relations Through Various Events."
   },
   {
     "id": "t3",
-    "year": "2025 - Present",
-    "title": "Technical Assistant ",
+    "year": "2025 - 2026",
+    "title": "Technical Assistant",
     "organization": "HTU HackerSpace",
     "description": "Working As A Technical Assistant at the HTU HackerSpace, Working On Various Engineering Projects, Helping Students, And Self Improving."
+  },
+  {
+    "id": "t4",
+    "year": "2027",
+    "title": "Chair",
+    "organization": "IEEE RAS HTU",
+    "description": "Chair of the IEEE RAS HTU Student Chapter's 2027 committee."
   }
 ];
 
 export const INITIAL_TESTIMONIALS = [];
 
 export const INITIAL_VOLUNTEERING = [
+  {
+    "id": "v1797112800002",
+    "year": "2026",
+    "title": "Website Developer & Organizer",
+    "organization": "IEEE RAS HTU",
+    "description": "Built the MMRC 26 website and helped organise the Micro Mouse Robot Competition, held on 5 October 2026 with 51 teams.",
+    "photos": [],
+    "eventTitle": "MMRC 26"
+  },
   {
     "id": "v1783508190928",
     "year": "2026",
