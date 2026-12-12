@@ -2792,7 +2792,7 @@ export const INITIAL_TIMELINE = [
   },
   {
     "id": "t3",
-    "year": "2025 - 2026",
+    "year": "2025 - Present",
     "title": "Technical Assistant",
     "organization": "HTU HackerSpace",
     "description": "Working As A Technical Assistant at the HTU HackerSpace, Working On Various Engineering Projects, Helping Students, And Self Improving."
