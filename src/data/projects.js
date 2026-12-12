@@ -271,6 +271,33 @@ export const INITIAL_PROJECTS = [
     "instructor": null
   },
   {
+    "id": "p1797113400000",
+    "title": "HTU Hackerspace - Borrowing System",
+    "subtitle": "A tool-borrowing system for the HTU Hackerspace, built to replace the paper borrowing log with a kiosk, a staff desk and a full record of every loan.",
+    "category": "Web Application",
+    "year": "2026",
+    "description": "A borrowing system I built for the HTU Hackerspace while working there as a technical assistant. Students pick tools and place borrowing orders, staff hand them out from a desk view, and every loan, return and stock change is kept on record. It runs on a server in the Hackerspace, with a tablet kiosk screen, Android and iPhone staff apps, and HTU Hackerspace branding throughout.",
+    "longDescription": "The Hackerspace lends tools to students every day, and the borrowing was kept on paper and in a spreadsheet. I built a system to take that over.\n\nWhat it does:\n\n• Students borrow tools, see their own orders and use a lost and found page\n\n• A tablet screen at the Hackerspace works as the borrowing kiosk\n\n• Staff work from a desk view: borrowed items, long-term loans, students, stock, violations and a needs list\n\n• Tools and shelves carry QR labels that open their page when scanned\n\n• Managers get reports with Excel and CSV exports, an activity log, backups and a full data view\n\n• Separate logins for the manager, staff, the tablet and students\n\n• An Android staff app and an iPhone app that find the server on the Hackerspace Wi-Fi, with Face ID and saved logins",
+    "tech": [
+      "Web application",
+      "Tablet kiosk",
+      "QR labels",
+      "Android staff app",
+      "SwiftUI (iPhone app)",
+      "Tailscale"
+    ],
+    "color": "#1a1a2e",
+    "accentColor": "#c9a96e",
+    "link": "#",
+    "repo": "#",
+    "featured": false,
+    "status": "Beta",
+    "coverImage": "images/p1797113400000-cover.jpg",
+    "screenshots": [],
+    "collaborators": [],
+    "instructor": null
+  },
+  {
     "title": "Enhanced Reliability Vaccine Delivery Box",
     "subtitle": "A dual-Peltier, RFID-locked cold box engineered to hold Jordan's vaccines at 2–8°C through 43°C summers, with a full auditable temperature trail.",
     "category": "Engineering",
@@ -2740,9 +2767,9 @@ export const SITE_SETTINGS = {
     "linkedin": "https://linkedin.com/in/hashemnajdawi"
   },
   "nowBuilding": {
-    "title": "",
-    "description": "",
-    "updatedAt": ""
+    "title": "AI-driven BMS board",
+    "description": "A battery management add-on for LiPo packs: a monitoring board stacked with an ESP32 board that runs the AI model for predictive maintenance.",
+    "updatedAt": "2026-12-12T21:30:00.000Z"
   },
   "goatcounterSiteCode": "najdawi",
   "elevenlabsVoiceId": "SAz9YHcvj6GT2YYXdXww"
