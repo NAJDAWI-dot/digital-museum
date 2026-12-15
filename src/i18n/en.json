@@ -17,6 +17,7 @@
     "portraitAlt": "Portrait of Hashem Najdawi",
     "enter": "Enter Exhibition",
     "tour": "Take the guided tour",
+    "cv": "Download CV",
     "highlights": "Watch the highlights",
     "scroll": "Scroll",
     "catalogue": "Catalogue — {{exhibits}} exhibits · {{disciplines}} disciplines · est. 2023"
@@ -151,5 +152,21 @@
     "minsAgo": "{{count}}m ago",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago"
+  },
+  "toolkit": {
+    "title": "The Toolkit",
+    "subtitle": "Every skill, with the exhibits that prove it",
+    "groups": {
+      "hardware": "Hardware & embedded",
+      "software": "Software & web"
+    }
+  },
+  "workshop": {
+    "title": "The Workshop",
+    "subtitle": "Latest from GitHub, live",
+    "seeAll": "All repositories on GitHub ↗",
+    "updated": "Updated {{date}}",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars"
   }
 }

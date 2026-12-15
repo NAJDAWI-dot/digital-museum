@@ -1,0 +1,63 @@
+.toolkit-section { padding: 7rem 0 4rem; }
+
+.toolkit-header { margin-bottom: 1.5rem; }
+.toolkit-title {
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-weight: 300; font-style: italic;
+  color: var(--linen); letter-spacing: -0.02em; line-height: 1.05;
+}
+.toolkit-subtitle {
+  margin-top: 0.6rem;
+  color: var(--gold); font-size: 0.68rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+}
+.toolkit-rule { margin-bottom: 3rem; }
+
+.toolkit-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem clamp(2rem, 5vw, 5rem);
+}
+
+.toolkit-group-title {
+  font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--dust);
+  padding-bottom: 0.9rem; margin-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(201,169,110,0.25);
+}
+
+.toolkit-list { list-style: none; margin: 0; padding: 0; }
+
+.toolkit-skill {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.9fr) minmax(0, 1.6fr);
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.toolkit-skill-name { font-size: 1.25rem; color: var(--linen); line-height: 1.25; }
+
+.toolkit-proof { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.toolkit-proof-link {
+  background: none; border: none; padding: 0.35rem 0;
+  min-height: 44px; /* touch target */
+  display: inline-flex; align-items: center;
+  font-family: var(--font-sans); font-size: 0.85rem; text-align: start;
+  color: var(--silver);
+  text-decoration: underline;
+  text-decoration-color: rgba(201,169,110,0.35);
+  text-underline-offset: 4px;
+  transition: color 0.25s ease, text-decoration-color 0.25s ease;
+}
+.toolkit-proof-link:hover,
+.toolkit-proof-link:focus-visible { color: var(--gold); text-decoration-color: var(--gold); }
+
+@media (max-width: 900px) {
+  .toolkit-groups { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .toolkit-section { padding: 4.5rem 0 2.5rem; }
+  .toolkit-skill { grid-template-columns: 1fr; gap: 0.1rem; }
+  .toolkit-proof-link { min-height: 40px; }
+}

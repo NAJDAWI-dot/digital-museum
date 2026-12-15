@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useMuseum } from '../context/MuseumContext';
-import { resolveAsset } from '../lib/assets';
+import { resolveAsset, isRealLink } from '../lib/assets';
+import { incrementCount } from '../utils/counterApi';
 import { startTour } from './GuidedTour';
 import BrassPlaque from './BrassPlaque';
 import SplittingText from './anim/SplittingText';
@@ -179,11 +180,27 @@ export default function Hero({ revealed = true }) {
                     <span className="hero-btn-arrow">{isAr ? '←' : '→'}</span>
                   </a>
                 </Magnetic>
-                <Magnetic strength={0.18}>
-                  <button type="button" className="hero-tour-link mono" onClick={startTour}>
-                    {t('hero.tour')}
-                  </button>
-                </Magnetic>
+                <div className="hero-links">
+                  <Magnetic strength={0.18}>
+                    <button type="button" className="hero-tour-link mono" onClick={startTour}>
+                      {t('hero.tour')}
+                    </button>
+                  </Magnetic>
+                  {isRealLink(settings?.cvLink) && (
+                    <Magnetic strength={0.18}>
+                      {/* Same counter key as the contact section's CV button. */}
+                      <a
+                        href={settings.cvLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hero-tour-link mono"
+                        onClick={() => incrementCount('cv-downloads', 'up')}
+                      >
+                        {t('hero.cv')} ↓
+                      </a>
+                    </Magnetic>
+                  )}
+                </div>
               </motion.div>
             </div>
           </div>

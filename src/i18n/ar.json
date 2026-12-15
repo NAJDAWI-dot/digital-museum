@@ -17,6 +17,7 @@
     "portraitAlt": "صورة هاشم النجداوي",
     "enter": "ادخل المعرض",
     "tour": "خذ جولة إرشادية",
+    "cv": "حمّل السيرة الذاتية",
     "highlights": "شاهد الأبرز",
     "scroll": "مرر للأسفل",
     "catalogue": "الفهرس — {{exhibits}} معروضات · {{disciplines}} تخصصات · تأسس 2023"
@@ -154,5 +155,25 @@
     "minsAgo": "قبل {{count}} د",
     "hoursAgo": "قبل {{count}} س",
     "daysAgo": "قبل {{count}} يوم"
+  },
+  "toolkit": {
+    "title": "عدّة العمل",
+    "subtitle": "كل مهارة، مع المعروضات التي تثبتها",
+    "groups": {
+      "hardware": "العتاد والأنظمة المدمجة",
+      "software": "البرمجيات والويب"
+    }
+  },
+  "workshop": {
+    "title": "الورشة",
+    "subtitle": "أحدث المستودعات من GitHub، مباشرة",
+    "seeAll": "كل المستودعات على GitHub ↗",
+    "updated": "حُدّث {{date}}",
+    "stars_zero": "{{count}} نجمة",
+    "stars_one": "نجمة واحدة",
+    "stars_two": "نجمتان",
+    "stars_few": "{{count}} نجوم",
+    "stars_many": "{{count}} نجمة",
+    "stars_other": "{{count}} نجمة"
   }
 }
