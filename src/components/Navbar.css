@@ -98,17 +98,6 @@
 }
 .navbar-logout-btn:hover { color: var(--gold); }
 
-.navbar-admin-link {
-  border: 1px solid rgba(201, 169, 110, 0.3);
-  padding: 0.4rem 1.1rem;
-  border-radius: 2px;
-  color: var(--gold) !important;
-  transition: all 0.3s !important;
-}
-.navbar-admin-link:hover {
-  background: rgba(201, 169, 110, 0.1);
-}
-
 /* Hamburger */
 .navbar-hamburger {
   display: none;

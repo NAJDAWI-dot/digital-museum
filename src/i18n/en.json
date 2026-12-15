@@ -3,14 +3,13 @@
     "gallery": "Gallery",
     "featured": "Featured",
     "about": "About",
-    "editorAccess": "Editor Access",
     "arrow": "→"
   },
   "hero": {
     "eyebrow": "Digital Museum  ·  Est. 2023",
-    "line1": "A museum",
-    "line2": "of infinite",
-    "line3": "creations",
+    "line1": "Robots, circuits",
+    "line2": "& the code",
+    "line3": "within",
     "desc": "Hi, I'm Hashem — an electrical engineering student at HTU. I build robots, embedded systems and web apps, and this museum is where I keep them.",
     "curatorLabel": "The Curator",
     "curatorName": "Hashem Najdawi",
@@ -18,6 +17,7 @@
     "portraitAlt": "Portrait of Hashem Najdawi",
     "enter": "Enter Exhibition",
     "tour": "Take the guided tour",
+    "cv": "Download CV",
     "highlights": "Watch the highlights",
     "scroll": "Scroll",
     "catalogue": "Catalogue — {{exhibits}} exhibits · {{disciplines}} disciplines · est. 2023"
@@ -84,19 +84,19 @@
     "visitLive": "Visit Live",
     "playReel": "Play reel",
     "readMore": "Continue reading ↓",
-    "showLess": "Show less ↑"
+    "showLess": "Show less ↑",
+    "plaque": {
+      "problem": "The problem",
+      "built": "What I built",
+      "role": "My role",
+      "result": "The result"
+    }
   },
   "status": {
     "kicker": "Back of house",
     "title": "The Status Room",
     "loading": "Consulting the logbook…",
     "unreachable": "The logbook is unreachable right now — the museum itself is evidently open, since you're reading this.",
-    "close": "Close"
-  },
-  "ticket": {
-    "collect": "Collect your admission ticket",
-    "locked": "Locked",
-    "save": "Save ticket",
     "close": "Close"
   },
   "tour": {
@@ -130,7 +130,6 @@
     "tagline": "A digital museum of engineering, applications & web craft.",
     "navigate": "Navigate",
     "home": "Home",
-    "ticket": "Your ticket",
     "status": "Status",
     "connect": "Connect",
     "email": "Email",
@@ -146,5 +145,21 @@
     "minsAgo": "{{count}}m ago",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago"
+  },
+  "toolkit": {
+    "title": "The Toolkit",
+    "subtitle": "Every skill, with the exhibits that prove it",
+    "groups": {
+      "hardware": "Hardware & embedded",
+      "software": "Software & web"
+    }
+  },
+  "workshop": {
+    "title": "The Workshop",
+    "subtitle": "Latest from GitHub, live",
+    "seeAll": "All repositories on GitHub ↗",
+    "updated": "Updated {{date}}",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars"
   }
 }

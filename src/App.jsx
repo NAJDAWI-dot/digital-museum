@@ -9,6 +9,8 @@ import Showreel from './components/Showreel';
 import FeaturedBanner from './components/FeaturedBanner';
 import NowBlock from './components/NowBlock';
 import Gallery from './components/Gallery';
+import Toolkit from './components/Toolkit';
+import Workshop from './components/Workshop';
 import Timeline from './components/Timeline';
 import Volunteering from './components/Volunteering';
 import Testimonials from './components/Testimonials';
@@ -124,6 +126,8 @@ function MuseumApp() {
           <ExhibitDolly />
           <MorphDivider />
           <Gallery />
+          <Toolkit />
+          <Workshop />
           <MorphDivider />
           <Timeline />
           <Volunteering />

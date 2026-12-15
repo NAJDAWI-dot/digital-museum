@@ -6,7 +6,7 @@ import './StatusRoom.css';
 // The Status Room: live health of the museum's machinery, read straight from
 // the `status` branch that the Watchdog workflow maintains (status.json is
 // the latest sweep, history.jsonl the last ~1000 hourly sweeps). Opened from
-// the footer via the `museum:open-status` event — same pattern as the ticket.
+// the footer via the `museum:open-status` event (same event pattern as the archives key).
 
 const RAW_BASE = 'https://raw.githubusercontent.com/NAJDAWI-dot/digital-museum/status';
 
