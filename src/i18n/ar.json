@@ -1,4 +1,8 @@
 {
+  "cursor": {
+    "view": "عرض",
+    "open": "افتح"
+  },
   "rooms": {
     "room": "القاعة {{n}}",
     "collection": "المجموعة",

@@ -217,7 +217,7 @@
   aspect-ratio: 16/9;
   border-radius: 3px;
   overflow: hidden;
-  cursor: none;
+  cursor: zoom-in;
   border: 1px solid rgba(255,255,255,0.05);
   background: none;
   padding: 0;
@@ -284,7 +284,6 @@ a.modal-collab-name:hover { color: var(--gold); }
   background: rgba(0,0,0,0.95);
   display: flex; align-items: center; justify-content: center;
   padding: 2rem;
-  cursor: none;
 }
 
 .lightbox-inner {

@@ -1,48 +1,49 @@
-/* Position and growth live on separate standalone properties: Cursor.jsx
-   writes `translate` every frame, hover animates `scale`. They compose
-   translate-then-scale, so growth stays centered on the pointer. (Putting
-   the position in `transform` instead would be multiplied by `scale` —
-   the cursor would fly off on hover.) */
-.cursor-dot,
-.cursor-ring {
+/* Position lives on `translate` (written by Cursor.jsx); the centring
+   offset is in the margins so the two never fight. */
+.torch {
   position: fixed;
   top: 0; left: 0;
+  width: 220px; height: 220px;
+  margin: -110px 0 0 -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(223, 194, 143, 0.12) 0%, rgba(201, 169, 110, 0.05) 35%, transparent 68%);
+  mix-blend-mode: screen;
   pointer-events: none;
   z-index: var(--z-cursor);
-  will-change: translate, scale;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  will-change: translate;
 }
+.torch.on { opacity: 1; }
 
-.cursor-dot {
-  width: 5px;
-  height: 5px;
+.torch-label {
+  position: fixed;
+  top: 0; left: 0;
+  margin: 16px 0 0 16px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
   background: var(--gold);
-  border-radius: 50%;
-  margin: -2.5px 0 0 -2.5px;
-  transition: scale 0.2s var(--ease-smooth),
-              background 0.2s ease;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.9;
+  transition: opacity 0.2s ease, scale 0.2s var(--ease-smooth), visibility 0s linear 0.2s;
 }
-
-.cursor-ring {
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgba(201, 169, 110, 0.5);
-  border-radius: 50%;
-  margin: -16px 0 0 -16px;
-  transition: scale 0.3s var(--ease-smooth),
-              border-color 0.3s ease;
+.torch-label.on {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition: opacity 0.2s ease, scale 0.2s var(--ease-smooth);
 }
+[dir='rtl'] .torch-label { margin: 16px 0 0 -16px; translate: -100% 0; font-family: var(--font-sans-ar); letter-spacing: 0; }
 
-.cursor-dot.hover {
-  scale: 2;
-  background: var(--gold-light);
-}
-
-.cursor-ring.hover {
-  scale: 1.625;
-  border-color: rgba(201, 169, 110, 0.8);
-}
-
-@media (pointer: coarse) {
-  .cursor-dot, .cursor-ring { display: none; }
-  * { cursor: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  .torch, .torch-label { transition: none; }
 }

@@ -35,7 +35,7 @@ export default function FeaturedBanner() {
             className="featured-card"
             style={{ background: featured.color }}
             onClick={() => setViewingProject(featured)}
-            data-cursor
+            data-cursor-label={t('cursor.open')}
           >
             <div
               className="featured-glow"

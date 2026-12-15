@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { lightsUp } from '../lib/motion';
+import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { resolveAsset, isRealLink } from '../lib/assets';
 import { getCount, incrementCount } from '../utils/counterApi';
@@ -9,6 +10,7 @@ import './ProjectCard.css';
 
 export default function ProjectCard({ project, index, onEdit }) {
   const { isAdmin, deleteProject, setViewingProject } = useMuseum();
+  const { t: tr } = useTranslation();
   const ref    = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
   // Appreciation counts are fetched only as a card approaches the viewport —
@@ -96,7 +98,7 @@ export default function ProjectCard({ project, index, onEdit }) {
         transformPerspective: 1200, 
         transformStyle: "preserve-3d" 
       }}
-      data-cursor
+      data-cursor-label={tr('cursor.view')}
     >
       {/* ── Swatch / Cover ── shares a layoutId with the modal hero so the
            image morphs seamlessly between the two on open/close. ── */}

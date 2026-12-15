@@ -24,7 +24,7 @@
   position: relative;
   border-radius: 6px;
   overflow: hidden;
-  cursor: none;
+  cursor: pointer;
   transition: transform 0.6s var(--ease-smooth), box-shadow 0.6s ease;
 }
 

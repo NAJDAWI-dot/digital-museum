@@ -1,4 +1,8 @@
 {
+  "cursor": {
+    "view": "View",
+    "open": "Open"
+  },
   "rooms": {
     "room": "Room {{n}}",
     "collection": "The Collection",

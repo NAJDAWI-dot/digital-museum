@@ -99,6 +99,32 @@ const CHECKS = {
     const dim = els.filter(([, o]) => o !== '1');
     ctx.expect(dim.length === 0, `${dim.length} not fully lit, e.g. ${JSON.stringify(dim[0])}`);
   },
+
+  async cursor(ctx) {
+    for (const [lang, word] of [['en', 'View'], ['ar', 'عرض']]) {
+      const page = await ctx.open(lang);
+      ctx.expect(await page.locator('.torch').count() === 1, `${lang}: .torch missing`);
+      const hidden = await page.evaluate(() => {
+        if (getComputedStyle(document.body).cursor === 'none') return 'body';
+        const card = document.querySelector('.pcard');
+        const el = [card, ...card.querySelectorAll('*')].find(e => getComputedStyle(e).cursor === 'none');
+        return el ? el.className : null;
+      });
+      ctx.expect(!hidden, `${lang}: cursor none on ${hidden}`);
+      const card = page.locator('.pcard').first();
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1200);
+      await page.mouse.move(5, 5);
+      await card.hover();
+      await page.waitForTimeout(300);
+      const label = page.locator('.torch-label');
+      ctx.expect(await label.isVisible(), `${lang}: .torch-label not visible over a card`);
+      const text = (await label.textContent()).trim();
+      ctx.expect(text === word, `${lang}: label was "${text}", wanted "${word}"`);
+    }
+    const phone = await ctx.open('en', { mobile: true });
+    ctx.expect(await phone.locator('.torch').count() === 0, 'phone: .torch rendered on touch');
+  },
 };
 
 // Puts the element's middle at the viewport's middle (or as close as the
