@@ -511,7 +511,22 @@ function SettingsForm({ settings, onSave, githubToken }) {
             <input className="admin-input" value={form.cvLink} onChange={e => set('cvLink', e.target.value)} placeholder="https://..." />
           </div>
         </div>
-        
+
+        <p className="section-label" style={{ marginTop: '2rem', marginBottom: '1rem' }}>Curator Portrait</p>
+        <p className="mono" style={{ fontSize: '0.7rem', color: 'var(--dust)', lineHeight: 1.6, marginBottom: '0.9rem' }}>
+          Shown in a gold frame on the hero, beside your name. A head-and-shoulders
+          photo works best; it is cropped to 4:5 around the upper third. Leave it
+          empty to show the HN monogram instead.
+        </p>
+        <div className="form-row">
+          <ImageUploader
+            value={form.portrait || ''}
+            onChange={v => set('portrait', v)}
+            label="Hero Portrait"
+            aspectHint="4:5"
+          />
+        </div>
+
         <p className="section-label" style={{ marginTop: '2rem', marginBottom: '1rem' }}>Social Links</p>
         <div className="form-row">
           <div className="form-group">
