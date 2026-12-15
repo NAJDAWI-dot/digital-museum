@@ -1,102 +1,26 @@
 .pcard {
-  background: var(--ink-light);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 4px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: border-color 0.5s ease, transform 0.6s var(--ease-smooth), box-shadow 0.6s ease;
   cursor: pointer;
-  will-change: transform;
 }
 
-.pcard:hover {
-  border-color: rgba(201,169,110,0.25);
-  transform: translateY(-8px);
-  box-shadow: 0 40px 80px rgba(0,0,0,0.55);
-}
-
-/* Swatch */
-.pcard-swatch {
-  position: relative;
-  height: 190px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.1rem;
-  overflow: hidden;
-  cursor: pointer;
-  background-size: cover;
-  background-position: center;
-}
-
-.pcard-swatch.has-cover::after {
+.pcard-frame { position: relative; }
+.pcard-frame .frame-window::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.6) 100%);
   z-index: 1;
-}
-
-/* zoom cover on hover — transform on a pseudo-element, never background-size */
-.pcard-swatch.has-cover::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  background-size: cover;
-  background-position: center;
-  transition: transform 0.7s var(--ease-smooth);
-  will-change: transform;
-}
-.pcard:hover .pcard-swatch.has-cover::before { transform: scale(1.06); }
-
-.pcard-cover-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0);
-  transition: background 0.4s ease;
-  z-index: 1;
-}
-.pcard:hover .pcard-cover-overlay {
-  background: rgba(0,0,0,0.15);
-}
-
-/* Explicit "this opens the full exhibit" cue — the zoom/dim alone read as
-   ambient polish, not an affordance, especially with no hover on touch. */
-.pcard-view-label {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%) scale(0.92);
-  z-index: 2;
-  font-size: 0.6rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gold);
-  opacity: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.55) 100%);
   pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.35s var(--ease-smooth);
-  text-shadow: 0 2px 12px rgba(0,0,0,0.8);
 }
-.pcard:hover .pcard-view-label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-.pcard-accent-dot {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 70px; height: 70px;
-  border-radius: 50%;
-  opacity: 0.35;
-  filter: blur(35px);
-  transition: opacity 0.5s ease, transform 0.5s var(--ease-smooth);
-}
-.pcard:hover .pcard-accent-dot { opacity: 0.65; transform: translate(-50%, -50%) scale(1.57); }
 
 .pcard-swatch-meta {
+  position: absolute;
+  top: 0.9rem;
+  inset-inline: 0.9rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  position: relative;
   z-index: 2;
 }
 
@@ -145,9 +69,9 @@
 
 .pcard-photos-badge {
   position: absolute;
-  bottom: 1rem;
-  right: 1rem;
-  z-index: 3;
+  bottom: 0.9rem;
+  inset-inline-end: 0.9rem;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -162,7 +86,7 @@
 
 /* Body */
 .pcard-body {
-  padding: 1.5rem;
+  padding: 1.25rem 0.25rem 0.5rem;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -210,7 +134,7 @@
   color: inherit;
   letter-spacing: inherit;
   line-height: inherit;
-  text-align: left;
+  text-align: start;
   transition: color 0.4s ease;
 }
 .pcard-title-btn:hover { color: var(--gold); }

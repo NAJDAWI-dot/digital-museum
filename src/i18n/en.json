@@ -1,4 +1,10 @@
 {
+  "wall": {
+    "photo": "Photo {{n}}",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "close": "Close"
+  },
   "cursor": {
     "view": "View",
     "open": "Open"

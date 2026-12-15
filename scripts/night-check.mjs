@@ -125,7 +125,44 @@ const CHECKS = {
     const phone = await ctx.open('en', { mobile: true });
     ctx.expect(await phone.locator('.torch').count() === 0, 'phone: .torch rendered on touch');
   },
+
+  async frames(ctx) {
+    const page = await ctx.open('en');
+    const cards = await page.evaluate(() => [...document.querySelectorAll('.pcard')].map(c => ({
+      framed: !!c.querySelector('.frame img'),
+      tilt: /rotateX/.test(c.style.transform || ''),
+    })));
+    ctx.expect(cards.length > 0, 'no .pcard');
+    ctx.expect(cards.every(c => c.framed), `${cards.filter(c => !c.framed).length} cards without a framed cover`);
+    ctx.expect(!cards.some(c => c.tilt), 'a card still tilts (rotateX)');
+    ctx.expect(await page.locator('.vol-wall .frame').count() >= 1, 'no framed volunteering prints');
+  },
+
+  wall: ctx => wallCheck(ctx, 'en', 'ArrowRight'),
+  'wall-rtl': ctx => wallCheck(ctx, 'ar', 'ArrowLeft'),
 };
+
+async function wallCheck(ctx, lang, forwardKey) {
+  const page = await ctx.open(lang);
+  const opener = page.locator('.vol-wall .frame-open').first();
+  await opener.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  await opener.click();
+  const wall = page.locator('.gallery-wall[role="dialog"]');
+  await wall.waitFor({ timeout: 3000 });
+  const count = () => page.locator('.gallery-wall-count').textContent();
+  const first = await count();
+  const m = first.match(/^1 \/ (\d+)$/);
+  ctx.expect(m, `${lang}: counter was "${first}"`);
+  await page.keyboard.press(forwardKey);
+  await page.waitForTimeout(200);
+  ctx.expect(await count() === `2 / ${m[1]}`, `${lang}: after ${forwardKey} counter was "${await count()}"`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(700);
+  ctx.expect(await wall.count() === 0, `${lang}: wall still open after Escape`);
+  const back = await page.evaluate(() => document.activeElement?.classList.contains('frame-open') && !!document.activeElement.closest('.vol-wall'));
+  ctx.expect(back, `${lang}: focus did not return to the photo`);
+}
 
 // Puts the element's middle at the viewport's middle (or as close as the
 // page allows), going around Lenis so the position is exact.

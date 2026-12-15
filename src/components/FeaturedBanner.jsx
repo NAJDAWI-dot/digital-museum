@@ -4,7 +4,7 @@ import { lightsUp } from '../lib/motion';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
-import { resolveAsset } from '../lib/assets';
+import Frame from './Frame';
 import ShimmeringText from './anim/ShimmeringText';
 import Shine from './anim/Shine';
 import HighlightText from './anim/HighlightText';
@@ -32,7 +32,7 @@ export default function FeaturedBanner() {
 
           <Shine className="featured-shine">
           <div
-            className="featured-card"
+            className="featured-card frame-host"
             style={{ background: featured.color }}
             onClick={() => setViewingProject(featured)}
             data-cursor-label={t('cursor.open')}
@@ -71,15 +71,12 @@ export default function FeaturedBanner() {
               </div>
 
               {(featured.coverImage || (featured.images && featured.images.length > 0)) && (
-                <div className="featured-image-wrap">
-                  <img
-                    src={resolveAsset(featured.coverImage || featured.images[0])}
-                    alt={featured.title}
-                    className="featured-image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
+                <Frame
+                  className="featured-image-wrap"
+                  src={featured.coverImage || featured.images[0]}
+                  alt={featured.title}
+                  ratio="16 / 10"
+                />
               )}
             </div>
           </div>
