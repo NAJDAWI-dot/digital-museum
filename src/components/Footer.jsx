@@ -81,13 +81,6 @@ export default function Footer() {
             <button
               type="button"
               className="footer-ticket-link"
-              onClick={() => window.dispatchEvent(new CustomEvent('museum:open-ticket'))}
-            >
-              {t('footer.ticket')}
-            </button>
-            <button
-              type="button"
-              className="footer-ticket-link"
               onClick={() => window.dispatchEvent(new CustomEvent('museum:open-status'))}
             >
               {t('footer.status')}

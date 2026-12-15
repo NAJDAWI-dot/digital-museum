@@ -1,8 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import SouvenirTicket from './SouvenirTicket';
-import MuseumCat from './MuseumCat';
 import ArchivesRoom from './ArchivesRoom';
 import { award, hasAchievement, huntComplete, TOTAL_PLAQUES } from '../lib/achievements';
 import LottieBadge from './anim/LottieBadge';
@@ -12,9 +10,14 @@ import './VisitorDelight.css';
 const TOUR_SECTIONS = ['hero', 'featured', 'gallery', 'career', 'volunteering', 'testimonials', 'contact', 'guestbook'];
 
 /** Mounts every visitor-delight feature and owns the shared toast rail:
- * achievement medals, plaque-hunt progress, the full-tour and historian
- * observers, the archives key, the ticket, and the cat. One component so
- * App.jsx stays clean. */
+ * plaque-hunt progress, the full-tour and historian observers, and the
+ * archives key. One component so App.jsx stays clean.
+ *
+ * Medals earned just by browsing (full tour, historian, film buff, signing
+ * the guestbook) are still recorded for the Archives Room, but no longer pop
+ * a toast mid-visit — only the plaque hunt, which a visitor starts on
+ * purpose by clicking a plaque, answers with a toast. */
+const TOASTED_ACHIEVEMENTS = new Set(['plaque-hunter', 'archivist']);
 export default function VisitorDelight() {
   const { t } = useTranslation();
   const [toasts, setToasts] = useState([]);
@@ -30,6 +33,7 @@ export default function VisitorDelight() {
   // Achievement + plaque events → toasts.
   useEffect(() => {
     const onAchievement = (e) => {
+      if (!TOASTED_ACHIEVEMENTS.has(e.detail?.id)) return;
       // seal: true renders the animated gold-seal Lottie instead of an emoji.
       pushToast({ seal: true, title: t('delight.achievement'), body: e.detail.title });
     };
@@ -118,8 +122,6 @@ export default function VisitorDelight() {
 
   return (
     <>
-      <SouvenirTicket />
-      <MuseumCat />
       <ArchivesRoom open={archivesOpen} onClose={() => setArchivesOpen(false)} />
 
       {hasKey && !archivesOpen && (
