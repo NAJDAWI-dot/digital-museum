@@ -3,14 +3,13 @@
     "gallery": "Gallery",
     "featured": "Featured",
     "about": "About",
-    "editorAccess": "Editor Access",
     "arrow": "→"
   },
   "hero": {
     "eyebrow": "Digital Museum  ·  Est. 2023",
-    "line1": "A museum",
-    "line2": "of infinite",
-    "line3": "creations",
+    "line1": "Robots, circuits",
+    "line2": "& the code",
+    "line3": "within",
     "desc": "Hi, I'm Hashem — an electrical engineering student at HTU. I build robots, embedded systems and web apps, and this museum is where I keep them.",
     "curatorLabel": "The Curator",
     "curatorName": "Hashem Najdawi",
@@ -84,7 +83,13 @@
     "visitLive": "Visit Live",
     "playReel": "Play reel",
     "readMore": "Continue reading ↓",
-    "showLess": "Show less ↑"
+    "showLess": "Show less ↑",
+    "plaque": {
+      "problem": "The problem",
+      "built": "What I built",
+      "role": "My role",
+      "result": "The result"
+    }
   },
   "status": {
     "kicker": "Back of house",

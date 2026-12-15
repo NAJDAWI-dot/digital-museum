@@ -11,6 +11,8 @@ import ImageZoom from './anim/ImageZoom';
 import CuratorChat from './CuratorChat';
 import './ProjectModal.css';
 
+const PLAQUE_KEYS = ['problem', 'built', 'role', 'result'];
+
 // Collapsed write-ups clip with CSS line-clamp, which doesn't clip
 // predictably across mixed block elements (headings, lists) — so the
 // clamped preview shows plain stripped text instead of rendered Markdown.
@@ -275,6 +277,24 @@ export default function ProjectModal() {
                     </motion.div>
                   )}
                 </div>
+
+                {/* Exhibit plaque — the 30-second read: problem, what was
+                    built, my role, the result. Only filled lines show. */}
+                {PLAQUE_KEYS.some(k => proj.plaque?.[k]?.trim()) && (
+                  <motion.dl
+                    className="modal-plaque"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.22, duration: 0.6 }}
+                  >
+                    {PLAQUE_KEYS.filter(k => proj.plaque?.[k]?.trim()).map(k => (
+                      <div className="modal-plaque-row" key={k}>
+                        <dt className="modal-plaque-label mono">{t(`modal.plaque.${k}`)}</dt>
+                        <dd className="modal-plaque-text">{proj.plaque[k]}</dd>
+                      </div>
+                    ))}
+                  </motion.dl>
+                )}
 
                 {/* Long description — long write-ups start clamped */}
                 <motion.div
