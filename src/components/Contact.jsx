@@ -18,11 +18,13 @@ export default function Contact() {
 
   const [cvDownloads, setCvDownloads] = useState(null);
 
+  // Read the download count only once the section is on screen.
   useEffect(() => {
+    if (!inView) return;
     getCount(CV_COUNTER_KEY).then(count => {
       if (count !== null) setCvDownloads(count);
     });
-  }, []);
+  }, [inView]);
 
   const handleCvClick = () => {
     incrementCount(CV_COUNTER_KEY, 'up').then(count => {
