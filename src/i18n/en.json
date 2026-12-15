@@ -99,12 +99,6 @@
     "unreachable": "The logbook is unreachable right now — the museum itself is evidently open, since you're reading this.",
     "close": "Close"
   },
-  "ticket": {
-    "collect": "Collect your admission ticket",
-    "locked": "Locked",
-    "save": "Save ticket",
-    "close": "Close"
-  },
   "tour": {
     "progress": "Guided tour — {{current}} of {{total}}",
     "end": "End",
@@ -136,7 +130,6 @@
     "tagline": "A digital museum of engineering, applications & web craft.",
     "navigate": "Navigate",
     "home": "Home",
-    "ticket": "Your ticket",
     "status": "Status",
     "connect": "Connect",
     "email": "Email",
