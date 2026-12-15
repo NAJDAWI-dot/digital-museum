@@ -8,6 +8,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "A custom-built sumo robot engineered for national competition, combining a hand-designed PCB, a spring-loaded push mechanism, and a 7-sensor array (5x JS40 + 2x ML2) for real-time opponent tracking and ring-edge avoidance.",
     "longDescription": "•\t5x JS40 infrared proximity sensors positioned around the chassis to give the robot wide-angle awareness of the opponent's position, enabling fast reactive turns and charges the moment an opponent is detected.\n•\t2x ML2 line sensors mounted on the underside to detect the white boundary line of the dohyo, triggering an immediate directional correction to avoid self-elimination — one of the most common ways robots lose a match.\n\nSpring Mechanism\nTo maximize pushing power on contact, the robot integrates a spring-loaded mechanism that adds a burst of mechanical force at the moment of impact. This gives it an edge in head-to-head pushing exchanges, where raw torque alone often isn't enough to tip the balance.\n\nDrivetrain\nFour wheels — twin rear wheels paired with a dual front axle — deliver the torque and traction needed to grip the dohyo surface and maintain control even under aggressive opponent pushes.\n\nIn Competition\nThe robot has been tested in national-level sumo competitions, where its sensor-driven reflexes and spring-assisted pushing power played directly into match strategy — reacting to opponents in real time rather than relying on pre-set movement patterns.",
+    "plaque": {
+      "problem": "Win national sumo matches: find the opponent fast and never leave the ring.",
+      "built": "A robot with a custom PCB, a spring-loaded push mechanism and a 7-sensor array (5× JS40, 2× ML2).",
+      "role": "",
+      "result": ""
+    },
     "tech": [],
     "color": "#1a1a2e",
     "accentColor": "#c9a96e",
@@ -208,6 +214,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "MMRC 26 is the website I designed and built for the IEEE RAS HTU Student Chapter's Micro Mouse Robot Competition, held on 5 October 2026 at Al Hussein Technical University. It began as a place for teams to sign up and grew into the competition's home: a rulebook you can flip through, a technical guide to building a micromouse, a maze game, a maze generator, an open day stand and, on the day itself, a live system that ran the event.",
     "longDescription": "I wrote the first line of the MMRC 26 website in July 2026 and kept building it until the competition wrapped in October. 51 teams registered through it, and on competition day it ran the hall.\n\nWhat it does:\n\n• Team registration with team crests and payment steps\n\n• An interactive 3D rulebook and a rules page whose diagrams generate new mazes and work out scores\n\n• \"Building a micromouse\", a technical guide for first-time teams\n\n• Pac Mouse, a browser maze game with a classic top-down mode and a first-person mode\n\n• A competition-day site with a live call queue, a hall screen, judge tablets, a qualifying table and a knockout bracket that filled in as matches were played\n\n• A post-event wrap-up with results and the photo gallery\n\nOrganised by the IEEE RAS HTU Student Chapter.",
+    "plaque": {
+      "problem": "The 2026 Micro Mouse Robot Competition needed one home for sign-ups, rules and running the day itself.",
+      "built": "Registration, an interactive 3D rulebook, a maze game, and a live competition-day system: call queue, hall screen, judge tablets and knockout bracket.",
+      "role": "Designed and built the whole site, from July to October 2026.",
+      "result": "51 teams registered through it, and it ran the hall on 5 October 2026."
+    },
     "tech": [
       "Next.js (App Router)",
       "TypeScript",
@@ -244,6 +256,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "The XP Leaderboard is a live scoreboard built for the IEEEXtreme 20.0 programming competition at Al Hussein Technical University, hosted by HTU and the IEEE HTU Branch. It kept 115 teams up to date through the 24 hours with live standings, team search, an XP feed and announcements, all on a single page made for the big screen and for phones.",
     "longDescription": "Zayed Majali and I designed and engineered the XP Leaderboard for HTU's IEEEXtreme 20.0 site.\n\nWhat it does:\n\n• Pulls live standings from a Google Apps Script backend and refreshes them through the competition\n\n• A top three podium and a full standings table that scrolls itself on the hall screen\n\n• Team search, and a star to follow your own team on your phone\n\n• A running XP feed and timed announcements, such as bonus points for harder problems\n\n• An intro animation and a pixel-style look built around the event's cobra mascot\n\nSponsored by Future Pack, Reflect by Arab Bank and Boardgame Genie.",
+    "plaque": {
+      "problem": "115 teams in HTU's IEEEXtreme 20.0 hall needed live standings for 24 hours straight.",
+      "built": "A one-page live scoreboard with a podium, self-scrolling standings, team search, an XP feed and timed announcements.",
+      "role": "Designed and built it with Zayed Majali.",
+      "result": "Kept all 115 teams up to date through the full 24-hour competition."
+    },
     "tech": [
       "HTML",
       "CSS",
@@ -278,6 +296,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "A borrowing system I built for the HTU Hackerspace while working there as a technical assistant. Students pick tools and place borrowing orders, staff hand them out from a desk view, and every loan, return and stock change is kept on record. It runs on a server in the Hackerspace, with a tablet kiosk screen, Android and iPhone staff apps, and HTU Hackerspace branding throughout.",
     "longDescription": "The Hackerspace lends tools to students every day, and the borrowing was kept on paper and in a spreadsheet. I built a system to take that over.\n\nWhat it does:\n\n• Students borrow tools, see their own orders and use a lost and found page\n\n• A tablet screen at the Hackerspace works as the borrowing kiosk\n\n• Staff work from a desk view: borrowed items, long-term loans, students, stock, violations and a needs list\n\n• Tools and shelves carry QR labels that open their page when scanned\n\n• Managers get reports with Excel and CSV exports, an activity log, backups and a full data view\n\n• Separate logins for the manager, staff, the tablet and students\n\n• An Android staff app and an iPhone app that find the server on the Hackerspace Wi-Fi, with Face ID and saved logins",
+    "plaque": {
+      "problem": "The Hackerspace lent tools every day, but borrowing was tracked on paper and in a spreadsheet.",
+      "built": "A borrowing kiosk, a staff desk, QR-labelled stock, manager reports, and Android and iPhone staff apps on a local server.",
+      "role": "Built it on my own while working at the Hackerspace as a technical assistant.",
+      "result": "In beta at the HTU Hackerspace."
+    },
     "tech": [
       "Web application",
       "Tablet kiosk",
@@ -304,6 +328,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "A smart vaccine cold box built for Jordan's last-mile healthcare delivery, combining active dual-Peltier cooling with a copper heat-pipe loop, a passive PCM thermal buffer, and a supercapacitor emergency backup into three independent layers of temperature protection. An RFID-based locking system authenticates every access event and automatically fail-locks if the box excursions outside the safe 2–8°C range, while an onboard microcontroller logs temperature, battery voltage, and access data every 5 minutes for 30 days. Designed to WHO's 43°C performance standard and aligned with JFDA, UNICEF E004, and EU Ecodesign requirements, the full prototype was built for roughly 118 JOD in materials. Developed for HTU's Engineering Project Management course.",
     "longDescription": "The Problem\n\nVaccine cold chains break down at the last mile. Roughly 35% of vaccines worldwide experience temperature excursions in transport, driving potency losses of up to 15% and roughly $35 billion in annual global losses. In Jordan specifically, summer ambient temperatures regularly exceed 43°C, immunization tracking is still largely paper-based, and cold chain infrastructure ages faster than it gets replaced. The Enhanced Reliability Vaccine Delivery Box (VDB) was built to close that specific gap: keep vaccines inside the WHO-mandated 2–8°C band, make every excursion undeniable and logged, and do it all at a materials cost realistic for Jordan's healthcare system.\n\nSystem Architecture — Three-Layer Thermal Defense\n\n1. Active cooling — dual Peltier + copper heat-pipe loop.\nTwo TEC1-12706 thermoelectric modules (40×40×3.6mm, 12V/6A, 72W max each) are wired in parallel, giving redundancy if one module fails. Rather than cooling a single point, each Peltier's cold face bonds via thermal paste to a copper cold block, which feeds 3–4 sintered-wick copper heat pipes running along the compartment's interior walls and floor. These are sealed, passive two-phase devices — water evaporates at the interior end, carries heat as vapor to the cold block, condenses, and wicks back with no pump and no moving parts — spreading cold evenly across the whole interior rather than one cold plate. The Peltier hot faces vent through external aluminum heat sinks with 12V fans, and a microcontroller uses MOSFET-based PWM to regulate both modules independently, capping the achievable ΔT at roughly 66°C — comfortably enough to hold 5°C against a 43°C ambient.\n\n2. Passive buffer — Phase Change Material (PCM).\nTwo water-based PCM packs sit in the lid, pre-frozen for a minimum of 12 hours (14+ in extreme heat) before deployment. Their job isn't primary cooling — that's the Peltier system's — but reducing Peltier duty cycle in normal operation, absorbing heat spikes when the lid opens, and maintaining sub-8°C conditions passively during a power failure. Because PCM releases cold through a phase transition at a near-constant rate rather than a temperature gradient, it can't over-cool vaccines below 2°C the way an ice pack could, as long as vaccines stay off the packs directly (foam holders buffer this).\n\n3. Emergency backup — supercapacitor.\nIf primary battery voltage drops below threshold, a supercapacitor kicks in automatically, self-recharging during normal operation and providing 15–30 minutes of runtime — enough to reach a facility or transfer vaccines to alternate cold storage, not a substitute for a charged battery.\n\nInsulation. An HDPE outer shell (410× lower thermal conductivity than aluminum, impact-resistant) wraps a polyurethane spray-foam core, sealed by a multi-layer silicone gasket, with shock-absorbing interior foam holding vaccines and buffering them from the PCM packs.\n\nSmart RFID Locking\n\nAn RC522 reader (13.56 MHz, ISO 14443A, up to 10 registered operator profiles) governs access. A normal unlock is a single tap: the MCU authenticates the card, checks temperature status, and releases both latches simultaneously with an audible beep — the lid must open within 10 seconds or it re-locks automatically. Every access event (card UID, timestamp, interior temperature) is logged. The safety-critical feature is the excursion fail-safe: if interior temperature sits outside 2–8°C for more than 5 continuous minutes, the Red LED activates, the RFID system enters DENY mode, and the lock can only be cleared by a supervisor's Master RFID card plus the USB software — preventing anyone from delivering vaccines that may already be compromised.\n\nStatus & Monitoring\n\nA three-LED traffic light gives field operators an at-a-glance read: Green (2–8°C, all clear), Amber (approaching the limit, Peltier PWM maxed, monitor every 5 minutes), Red (excursion, box locked, stop and call supervisor), and Flashing (battery failed, supercapacitor active, get power now). Two DS18B20 sensors (±0.5°C) feed the onboard Arduino/ESP32-compatible microcontroller, which logs temperature, battery voltage, and RFID events every 5 minutes to non-volatile memory — persisting even if the battery is removed — with 30 days of storage. Logs download over USB as CSV, or export as PDF for JFDA regulatory submissions, and Jordan's rules require records to be retained 5 years and made available for inspection within 24 hours of request.\n\nCompliance by Design\n\nThe VDB was engineered against multiple standards simultaneously rather than one: WHO Performance Qualification (43°C and −20°C thermal testing, 2–8°C internal range), UNICEF Supply Division's E004 cold-box specification for EPI procurement, JFDA's Drug and Pharmacy Law No. 80 of 2001 (auditable per-trip temperature records), EU Ecodesign Regulation 2019/2022 (addressed via the smart Li-Ion + supercapacitor power design), and both NSPE and IEEE codes of ethics — the latter driving decisions like choosing HDPE over aluminum for public safety and documenting design weaknesses openly rather than hiding them.\n\nBill of Materials & Cost\n\nThe full prototype's materials cost totals 117.60 JOD, spanning four subsystems: cooling (Peltier modules, heat pipes, heat sinks/fans, thermal paste, PCM packs), housing/insulation (HDPE shell, spray foam, shock-absorbing foam, silicone gasket, hardware), electronics/sensors (RFID module, Thermocouple sensors, Esp32, status Buzzers, solenoid latches, wiring), and power management (BMS, step-up converters, supercapacitor, Li-PO Battery) — nearly all sourced locally in Jordan. ",
+    "plaque": {
+      "problem": "Vaccines must stay at 2–8°C on Jordan's last mile, where summers pass 43°C.",
+      "built": "A cold box with dual-Peltier cooling, a PCM buffer, supercapacitor backup, RFID locking and a 30-day temperature log.",
+      "role": "",
+      "result": "A working prototype for about 118 JOD in materials, designed to WHO's 43°C standard."
+    },
     "tech": [],
     "color": "#1a1a2e",
     "accentColor": "#c9a96e",
@@ -894,6 +924,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "The HTU Design Expo Voting Platform is a custom-built, full-stack web application that empowers expo attendees to browse student projects, cast verified votes for their favorites, and watch results unfold in real time. Designed with a premium dark-mode aesthetic and full Arabic/English bilingual support, the platform served as the official audience-voting backbone of the expo, handling secure authentication, fraud prevention, live leaderboards, and a post-event Hall of Fame showcase, all from a single, mobile-first web interface.",
     "longDescription": "The HTU Design Expo Voting Platform was designed and developed from the ground up as a production-grade web application to manage the audience-voting experience at HTU's annual Design Expo. The platform handled real-time project discovery, authenticated fan voting, live result tracking, kiosk-mode display, and a permanent Hall of Fame archive — all within a single cohesive system.\n\nOutcomes:\n\n• 🗳️ Successfully processed hundreds of real-time votes across all expo attendees with zero data conflicts or duplicate votes\n\n• 📱 Achieved 100% mobile compatibility — fully responsive across all screen sizes from 320px up to 4K displays\n\n• 🔒 Zero security breaches — Firestore Security Rules enforced atomic transactions and prevented vote manipulation at the database level\n\n• 🌐 Delivered a seamless bilingual experience in both English and Arabic with proper RTL layout support\n\n• 🏆 Produced a permanent Hall of Fame archive preserving the top 6 judging winners and the Fan Favorite Award winner with verified final vote counts\n\n• ⚡ Sub-second real-time sync across all devices — vote counts and status changes propagated instantly via Firestore listeners\n\n• 🖥️ Powered a live kiosk display running autonomously throughout the expo with zero manual intervention\n\n• 🚀 Deployed and live on GitHub Pages with an automated CI build pipeline",
+    "plaque": {
+      "problem": "HTU's Design Expo needed a fair, live audience vote for its fan-favourite prize.",
+      "built": "A bilingual voting platform with verified votes, live leaderboards, a kiosk mode and a Hall of Fame.",
+      "role": "Head organiser of the expo; designed and built the platform.",
+      "result": "Hundreds of live votes processed with no duplicate votes."
+    },
     "tech": [
       "React 18",
       "TypeScript, built and bundled with Vite 8",
@@ -1322,6 +1358,12 @@ export const INITIAL_PROJECTS = [
     "year": "2025",
     "description": "Our sumo robot is a compact, high-performance autonomous combat robot designed to dominate the sumo arena through speed, power, and intelligent sensing. Built with six JSumo Titan 200 RPM motors, precision line sensors, and opponent detection sensors, the robot combines strong mechanical traction with fast decision-making algorithms. Its aluminum chassis provides durability while maintaining a low center of gravity for maximum stability during pushing battles. The system is controlled by an Espressif Systems ESP32, enabling fast sensor processing and optimized attack strategies for competitive performance.",
     "longDescription": "### Autonomous Sumo Robot Technical Report\n\nThe autonomous sumo robot was developed as a competitive robotics platform optimized for the sumo robot challenge. The main objective of the design is to detect, track, and push opponents out of the ring while maintaining self-positioning inside the arena boundaries.\n\nThe robot’s mechanical system is powered by six JSumo Titan motors rated at 200 RPM. This six-wheel-drive configuration provides high torque distribution, strong traction, and improved pushing force. Each motor is paired with 40 mm JSumo wheels designed for maximum grip, allowing the robot to maintain force during direct collisions and pushing contests.\n\nFor opponent detection, the robot uses three JS200XF infrared distance sensors positioned strategically to maximize field coverage. These sensors allow rapid enemy localization and enable the robot to execute attack maneuvers with minimal reaction time.\n\nBoundary detection is handled through four QTR reflectance sensors mounted underneath the chassis. These sensors continuously monitor the ring surface and detect the white border line, preventing the robot from exiting the arena. Once the edge is detected, the robot executes an immediate retreat-and-reposition sequence.\n\nThe control unit is based on the ESP32 microcontroller, chosen for its high processing speed, low latency, and multiple I/O support. The software architecture uses real-time sensor fusion to combine edge detection and enemy tracking data, making navigation and attack decisions dynamically.\n\nMotor control is managed using two BTS7960 high-current motor drivers, which allow efficient power delivery to the six motors while handling large current loads during pushing phases. The robot is powered by a 12V battery system designed to sustain high-current operation under combat conditions.\n\nStructurally, the robot body is manufactured from aluminum to achieve both strength and weight optimization. The low-profile chassis design lowers the center of gravity, improving balance and reducing the chance of being flipped by opponents. A front blade is integrated into the design to enhance lifting and pushing efficiency by attacking under the opponent’s chassis.\n\nThe software strategy consists of multiple combat modes, including search mode, attack mode, edge recovery mode, and aggressive lock mode. Search mode rotates the robot to locate opponents. Once detected, attack mode engages full forward torque. Edge recovery ensures arena safety, while lock mode maintains maximum pushing pressure once physical contact is made.\n\nThis combination of mechanical power, intelligent sensing, and strategic control creates a highly competitive and efficient sumo robot capable of adapting to dynamic combat situations.\n",
+    "plaque": {
+      "problem": "Push opponents out of the ring while staying inside it.",
+      "built": "An ESP32 robot with six 200 RPM motors, IR and line sensors, an aluminium chassis and a C++ state-machine strategy.",
+      "role": "",
+      "result": ""
+    },
     "tech": [
       "ESP32 Microcontroller for real-time autonomous control and decision-making.",
       "6× JSumo Titan 200 RPM Motors + 2× BTS7960 Drivers for high torque and strong pushing force.",
@@ -1805,6 +1847,12 @@ export const INITIAL_PROJECTS = [
     "year": "2025",
     "description": "Sudra, Portable Hygiene Assistant for Elderly Care\n\nA compact, wheel-mounted washing station that lets elderly and mobility-limited users wash their hands and feet seated, in one basin — no plumbing, no bending, no risk of slipping. Designed by Mira Al-Fatafta, Abdallah Khresat, and Hashem Najdawi as an HTU Engineering Design project.",
     "longDescription": "Elderly people and those with limited mobility often struggle with basic hygiene routines that most people take for granted — washing hands and feet, or performing ablution (wudu). Through field visits and stakeholder interviews, the team identified four recurring issues: limited physical mobility (arthritis, joint pain, balance problems), high risk of slipping on wet bathroom floors, loss of dignity from needing a caregiver's help for personal cleaning, and a general lack of hygiene fixtures actually designed for elderly users.\n\nThe Solution\nThe team designed a portable, wheel-mounted hygiene device that lets users wash both hands and feet from a seated position, in one basin, without needing to move to a bathroom or rely on someone else. Key design targets included:\n\nSingle-basin, dual-function washing — hands and feet in one seated session\nPortability — lightweight, wheel-mounted, movable by one person, no plumbing installation required\nBuilt-in water storage and drainage — self-contained tank and wastewater containment, so there's no spillage or slip hazard\nUser-friendly, low-effort controls — merged control components suited to users with limited hand strength or dexterity\nHygienic, easy-to-clean materials with removable parts for cleaning and replacement\nEco-conscious operation — low-flow/sensor-controlled water use and quiet pump operation\n\nProcess\n\nThe team ran market research on existing solutions (shower/bath aids, portable camping sinks, height-adjustable washbasins, and dedicated wudu sinks), then built a structured design case: a formal problem statement, an attributes list split into objectives/constraints/functions, an objectives tree, a pairwise comparison chart to weigh priorities (affordability, ease of use, water containment, hygiene/maintenance, sustainability), and a full list of constraints and functions. Project planning was handled with a Work Breakdown Structure, Gantt charts, and a Critical Path Analysis spanning market research through prototyping, testing, and final presentation — a 17-week critical path.\n\nHow It Compares\nAgainst existing market products — fixed wudu sinks, wall-mounted adjustable washbasins, and manual foot-washing devices — the team's design stands out on three fronts:\n\nMobility: most competitors are permanently installed and require plumbing; this design is wheel-mounted and needs none.\n\nAdaptability: it accommodates both seated and standing users with adjustable height, versus fixed-height competitors.\n\nCost and maintenance: simpler components and no installation cost keep it more affordable and easier to service than plumbed alternatives.\n\nOutcome\nThe result is a practical, low-cost, DIY-friendly hygiene solution that restores independence and dignity to elderly and mobility-limited users — addressing a gap that existing commercial products (built mainly for either bathing or wudu, but not both, and rarely portable) don't fully cover.",
+    "plaque": {
+      "problem": "Older and mobility-limited people struggle to wash their hands and feet safely and on their own.",
+      "built": "A portable, wheel-mounted station for washing hands and feet seated, in one basin, with no plumbing.",
+      "role": "Co-designer with Mira Al-Fatafta and Abdallah Khresat, for HTU Engineering Design.",
+      "result": ""
+    },
     "tech": [],
     "color": "#1a1a2e",
     "accentColor": "#c9a96e",
@@ -2105,6 +2153,12 @@ export const INITIAL_PROJECTS = [
     "year": "2026",
     "description": "The STEM wall-tracking robot is an educational autonomous robot built to follow and navigate alongside walls using distance sensors and intelligent motion control. It demonstrates the fundamentals of robotics, including sensor feedback, motor coordination, and obstacle-based navigation. Designed as a practical STEM learning platform, the robot helps students understand real-world applications of embedded systems, autonomous movement, and control algorithms through hands-on experimentation.",
     "longDescription": "The STEM wall-tracking robot was developed as an educational robotics platform focused on autonomous navigation and environmental awareness. Its primary goal is to maintain a fixed distance from a wall while moving smoothly through a path, allowing learners to explore the principles of sensor-based control systems.\n\nThe robot operates using distance sensors mounted on its side to measure the gap between itself and the wall. These measurements are continuously processed by the microcontroller to adjust motor speeds dynamically. This allows the robot to maintain stable alignment and avoid drifting too far or too close.\n\nThe control system is based on an embedded microcontroller, such as an Arduino or ESP32, which processes sensor data in real time. The robot uses a feedback-based control algorithm, often proportional or PID-based, to calculate correction values and maintain a consistent path.\n\nIts movement system consists of dual DC motors connected through a motor driver, enabling independent speed control of each wheel. This differential drive system allows accurate turning and path correction.\n\nThe chassis is lightweight and compact, designed for easy assembly and modification in educational environments. This modular structure allows students to experiment with different sensor placements, control algorithms, and navigation strategies.\n\nThe robot software is structured into sensor reading, distance calculation, movement correction, and obstacle handling. It continuously loops through these stages, creating a responsive and adaptive navigation behavior.\n\nThe project provides hands-on experience in embedded programming, sensor calibration, motor control, and autonomous robotics. It serves as an ideal introduction to real-world robotic navigation systems.\n",
+    "plaque": {
+      "problem": "Give students a hands-on way to learn sensor feedback and motor control.",
+      "built": "An Arduino Nano robot that holds a set distance from a wall using IR sensors and N20 motors.",
+      "role": "",
+      "result": ""
+    },
     "tech": [
       "Arduino Nano",
       "IR Sensors",
@@ -2472,6 +2526,12 @@ export const INITIAL_PROJECTS = [
     "year": "2023",
     "description": "The ANS project presents an innovative solution to support individuals with paralysis by developing a system that utilizes artificial intelligence (AI) to restore motor functions. The system works by capturing brain signals, analyzing them, and transmitting them to a device that can move the affected body part.",
     "longDescription": "AI plays a crucial role in this project through:\n\t1.\tNeural Signal Analysis: Using machine learning to identify patterns in brain signals related to movement.\n\t2.\tSignal Translation: Converting brain signals into clear, actionable commands for the movement device.\n\t3.\tPersonalized Adaptation: Learning and adapting to the unique brain signals of each patient over time.\n\t4.\tAutomatic Error Correction: Detecting and correcting inaccurate signals for smoother movements.\n\t5.\tReal-Time Interaction: Ensuring quick and accurate responses to brain signals for natural motion.",
+    "plaque": {
+      "problem": "People with paralysis lose control of the affected parts of their body.",
+      "built": "A system that captures brain signals, analyses them with AI and sends movement commands to a device.",
+      "role": "",
+      "result": ""
+    },
     "tech": [],
     "color": "#1a1a2e",
     "accentColor": "#c9a96e",
@@ -2780,22 +2840,22 @@ export const INITIAL_TIMELINE = [
     "id": "t1",
     "year": "2024 - Present",
     "title": "Electrical Engineering Student",
-    "organization": "HTU - Alhussein Technical University",
-    "description": "Studying Electrical Engineering @HTU"
+    "organization": "Al Hussein Technical University (HTU)",
+    "description": "Studying electrical engineering at HTU."
   },
   {
     "id": "t2",
     "year": "2025 - 2026",
     "title": "Public Relations",
     "organization": "IEEE RAS HTU",
-    "description": "Managing IEEE RAS HTU Public Relations Through Various Events."
+    "description": "Ran public relations for the IEEE RAS HTU chapter across its events, including the Fire Fighting Robot Competition."
   },
   {
     "id": "t3",
     "year": "2025 - Present",
     "title": "Technical Assistant",
     "organization": "HTU HackerSpace",
-    "description": "Working As A Technical Assistant at the HTU HackerSpace, Working On Various Engineering Projects, Helping Students, And Self Improving."
+    "description": "Technical assistant at the HTU HackerSpace: I work on engineering projects, help students with theirs, and built the space's tool-borrowing system."
   },
   {
     "id": "t4",
@@ -2823,7 +2883,7 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2026",
     "title": "Organizer / Volunteer",
     "organization": "JOYS - Irish Embassy Program",
-    "description": "Delivered support for JOYS 2026.",
+    "description": "Helped organise and run JOYS 2026, a programme with the Irish Embassy.",
     "photos": [
       "images/x-4050342d7032.jpg",
       "images/x-a14f8582e24f.jpg",
@@ -2852,7 +2912,7 @@ export const INITIAL_VOLUNTEERING = [
     "eventTitle": "FFRC",
     "title": "Lead Public Relations",
     "organization": "IEEE RAS HTU",
-    "description": "Hosted the Fire Fighting Robot Competition.",
+    "description": "Hosted the Fire Fighting Robot Competition and led its public relations.",
     "photos": [
       "images/x-2c36a8be676d.jpg",
       "images/x-130fe4ba58c0.jpg"
@@ -2863,7 +2923,7 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2026",
     "title": "Robotics Volunteer / Exhibit Organizer",
     "organization": "HTU",
-    "description": "Ran the robotics-themed \"Aliens Maze Arena\" exhibit at the STEM Lab Expo with Technical Support for the contestants",
+    "description": "Ran the robotics-themed \"Aliens Maze Arena\" exhibit at the STEM Lab Expo with technical support for the contestants.",
     "photos": [
       "images/x-ee778142f0ab.jpg",
       "images/x-21de57298458.jpg",
@@ -2877,7 +2937,7 @@ export const INITIAL_VOLUNTEERING = [
     "eventTitle": "JISTEF",
     "title": "Organizing Volunteer",
     "organization": "Ideal Ideas Foundation",
-    "description": "Delivered support for JISTEF 2026.",
+    "description": "Volunteered on the organising team for JISTEF 2026 with the Ideal Ideas Foundation.",
     "photos": [
       "images/x-868bd89d066e.jpg"
     ]
@@ -2888,7 +2948,7 @@ export const INITIAL_VOLUNTEERING = [
     "eventTitle": "JOYS",
     "title": "Organizing Volunteer",
     "organization": "JOYS - Irish Embassy Program",
-    "description": "Delivered support for JOYS 2025.",
+    "description": "Volunteered on the organising team for JOYS 2025.",
     "photos": [
       "images/x-9c5567c26c29.jpg"
     ]
@@ -2899,7 +2959,7 @@ export const INITIAL_VOLUNTEERING = [
     "eventTitle": "ISEF",
     "title": "Organizing Volunteer",
     "organization": "Ideal Ideas Foundation",
-    "description": "Delivered support for ISEF 2025.",
+    "description": "Volunteered on the organising team for ISEF 2025 with the Ideal Ideas Foundation.",
     "photos": [
       "images/x-e12a94953247.jpg"
     ]
@@ -2909,16 +2969,16 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2025 (July)",
     "title": "Organizer",
     "organization": "HTU",
-    "description": "Assisted with Career Day event operations.",
+    "description": "Helped run operations at HTU's Career Day.",
     "photos": [],
     "eventTitle": "Career Expo"
   },
   {
     "id": "v1783508058456",
     "year": "2025",
-    "title": "Media",
+    "title": "Media Volunteer",
     "organization": "HTU",
-    "description": "Photographing and filming in an event for the Majlis Forum.",
+    "description": "Photographed and filmed the Majlis Forum.",
     "photos": [
       "images/x-972ddc8f14f4.jpg",
       "images/x-3431db01438a.jpg",
@@ -2931,7 +2991,7 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2025",
     "title": "Independence Day Booth",
     "organization": "HTU",
-    "description": "Contributed to programs for Independence Week events with Jood Al-Abbadi.",
+    "description": "Ran an Independence Week booth and programme with Jood Al-Abbadi.",
     "photos": [
       "images/x-84dc3f8424a3.jpg",
       "images/x-db5cda4cdf92.jpg",
@@ -2944,7 +3004,7 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2025",
     "title": "Arts Club Media Volunteer",
     "organization": "HTU",
-    "description": "Photographing and filming in an event for the arts club.",
+    "description": "Photographed and filmed an Arts Club event.",
     "photos": [],
     "eventTitle": "Arts Club Event"
   },
@@ -2959,7 +3019,7 @@ export const INITIAL_VOLUNTEERING = [
   },
   {
     "id": "v1783502135154",
-    "year": "2025 ",
+    "year": "2025",
     "title": "Volunteer",
     "organization": "HTU",
     "description": "Assisted with charity bazaar setup and operations.",
@@ -2993,7 +3053,7 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2024–2025",
     "title": "Volunteer",
     "organization": "Children's Museum",
-    "description": "Facilitated activities/exhibits for visiting children.",
+    "description": "Ran activities and exhibits for visiting children.",
     "photos": [
       "images/x-410ad7e8bdb3.jpg",
       "images/x-aacc4f733bd3.jpg",
@@ -3006,7 +3066,7 @@ export const INITIAL_VOLUNTEERING = [
     "year": "2024",
     "title": "Volunteer",
     "organization": "HTU",
-    "description": "Run for Life, Supported event logistics for the \"Run for Life\" charity run.",
+    "description": "Supported event logistics for the \"Run for Life\" charity run.",
     "photos": [],
     "eventTitle": "Run for Life"
   }

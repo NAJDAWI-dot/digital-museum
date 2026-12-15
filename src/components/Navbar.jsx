@@ -15,6 +15,29 @@ export default function Navbar({ revealed = true }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // The editor's door is no longer in the public menu. The owner reaches it at
+  // the bookmarkable address …/#editor (works on phones too) or with
+  // Ctrl/⌘ + Shift + E. Once signed in, the "Editor" button appears here.
+  useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash !== '#editor') return;
+      setAdminPanel(true);
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    };
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setAdminPanel(true);
+      }
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('hashchange', openFromHash);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [setAdminPanel]);
 
   const navLinks = [
     { href: '#gallery', label: t('nav.gallery') },
@@ -67,14 +90,7 @@ export default function Navbar({ revealed = true }) {
                 </svg>
               </button>
             </div>
-          ) : (
-            <button
-              className="navbar-link mono navbar-admin-link"
-              onClick={() => setAdminPanel(true)}
-            >
-              {t('nav.editorAccess')}
-            </button>
-          )}
+          ) : null}
         </div>
 
         <button className="navbar-hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">

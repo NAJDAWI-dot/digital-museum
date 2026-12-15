@@ -18,6 +18,7 @@ const EMPTY = {
   title: '', subtitle: '', category: 'Engineering',
   year: new Date().getFullYear().toString(),
   description: '', longDescription: '',
+  plaque: { problem: '', built: '', role: '', result: '' },
   tech: [], color: '#1a1a2e', accentColor: '#c9a96e',
   link: '#', repo: '#', featured: false, status: 'Live',
   coverImage: '', screenshots: [], collaborators: [], instructor: null,
@@ -296,6 +297,27 @@ function ProjectForm({ project, onSave, onCancel, voiceId }) {
               <textarea id="f-long" className="admin-input admin-textarea" rows={8} value={form.longDescription} onChange={e => set('longDescription', e.target.value)} placeholder="Detailed technical write-up, outcomes, metrics... (Markdown: ## heading, **bold**, - list item)" />
               <span className="form-char-count mono">{form.longDescription.length} chars</span>
             </div>
+            <p className="section-label" style={{ marginTop: '1.5rem', marginBottom: '0.6rem' }}>Exhibit Plaque</p>
+            <p className="mono" style={{ fontSize: '0.7rem', color: 'var(--dust)', lineHeight: 1.6, marginBottom: '0.9rem' }}>
+              One short line each, shown as a plaque at the top of the project. Leave a line empty to hide it.
+            </p>
+            {[
+              ['problem', 'The problem', 'What needed solving, and for whom'],
+              ['built', 'What I built', 'The thing itself, in one sentence'],
+              ['role', 'My role', 'What you personally did'],
+              ['result', 'The result', 'An outcome, ideally with a number'],
+            ].map(([k, label, hint]) => (
+              <div className="form-group" key={k}>
+                <label className="form-label mono" htmlFor={`f-plaque-${k}`}>{label}</label>
+                <input
+                  id={`f-plaque-${k}`}
+                  className="admin-input"
+                  value={form.plaque?.[k] || ''}
+                  onChange={e => set('plaque', { ...(form.plaque || {}), [k]: e.target.value })}
+                  placeholder={hint}
+                />
+              </div>
+            ))}
           </motion.div>
         )}
 

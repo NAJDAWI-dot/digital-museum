@@ -204,6 +204,13 @@
 
 .hero-headline--italic { font-style: italic; }
 
+/* Each line masks its own letters (overflow: hidden) for the rise-in, but a
+   1.05 line box is shorter than italic descenders — the tails of "f", "g",
+   "y" were being cut off. Extra bottom padding gives them room; the negative
+   margin keeps the lines' rhythm unchanged. */
+.hero-headline { padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.hero-headline:last-child { margin-bottom: 0; }
+
 .hero-gold-outline {
   -webkit-text-stroke: 1px var(--gold);
   color: transparent; font-style: italic;
