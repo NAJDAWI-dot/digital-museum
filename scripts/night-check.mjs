@@ -193,6 +193,19 @@ const CHECKS = {
     ctx.expect(await room.count() === 0, 'second Escape did not close the room');
   },
 
+  async 'room-chat-escape'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1797112800000' });
+    const room = page.locator('.exhibit-room');
+    await room.waitFor({ timeout: 3000 });
+    await page.locator('.curator-fab').click();
+    const chat = page.locator('.curator-panel');
+    await chat.waitFor({ timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    ctx.expect(await chat.count() === 0, 'Escape did not close the curator chat');
+    ctx.expect(await room.count() === 1, 'Escape closed the room instead of only the chat');
+  },
+
   async 'room-badhash'(ctx) {
     const page = await ctx.open('en', { hash: '#exhibit-does-not-exist' });
     await page.waitForTimeout(800);

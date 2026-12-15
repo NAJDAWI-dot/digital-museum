@@ -109,8 +109,8 @@ export default function ProjectModal() {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
 
-  // Escape closes the reel, else the room (the gallery wall handles its own
-  // Escape first). Left/right walk to the neighbouring exhibit; in Arabic the
+  // Escape closes whatever is on top: the reel, then the curator chat, then
+  // the room (the gallery wall handles its own Escape first). Left/right walk to the neighbouring exhibit; in Arabic the
   // next exhibit is on the left.
   useEffect(() => {
     if (!open) return;
@@ -118,7 +118,7 @@ export default function ProjectModal() {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         if (reelOpen) { setReelOpen(false); return; }
-        if (curatorOpen) return;
+        if (curatorOpen) { setCuratorOpen(false); return; }
         setViewingProject(null);
         return;
       }
