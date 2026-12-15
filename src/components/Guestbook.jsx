@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { getSupabaseClient } from '../utils/supabaseClient';
 import ShimmeringText from './anim/ShimmeringText';
 import LottieBadge from './anim/LottieBadge';
@@ -165,13 +166,11 @@ export default function Guestbook() {
   };
 
   return (
-    <section id="guestbook" className="guestbook-section" ref={sectionRef}>
+    <section id="guestbook" className="guestbook-section" data-light="dim" ref={sectionRef}>
       <div className="container">
         <motion.div
           className="guestbook-header"
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <div className="section-label"><ShimmeringText text={t('gb.eyebrow')} /></div>
           <h2 className="guestbook-title serif">{t('gb.title')}</h2>
@@ -180,9 +179,7 @@ export default function Guestbook() {
 
         <motion.div
           className="guestbook-widget"
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+          {...lightsUp(inView, 0.1)}
         >
           {!supabase ? (
             <div className="guestbook-placeholder mono">

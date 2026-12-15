@@ -1,0 +1,46 @@
+/* Registered so the pool's position and strength ease instead of jumping. */
+@property --pool-x { syntax: '<percentage>'; inherits: false; initial-value: 68%; }
+@property --pool-y { syntax: '<percentage>'; inherits: false; initial-value: 16%; }
+@property --pool-a { syntax: '<number>'; inherits: false; initial-value: 0.2; }
+
+/* Sits under every in-flow section (z-index -1 in the root stacking
+   context), above the body's own ink. */
+.night-wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #131210 0%, var(--ink) 65%);
+}
+
+.night-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --pool-x: 68%;
+  --pool-y: 16%;
+  --pool-a: 0.2;
+  background: radial-gradient(
+    ellipse 62% 52% at var(--pool-x) var(--pool-y),
+    rgba(223, 194, 143, var(--pool-a)) 0%,
+    rgba(201, 169, 110, calc(var(--pool-a) * 0.35)) 38%,
+    transparent 72%
+  );
+  transition: --pool-x 1.2s var(--ease-smooth), --pool-y 1.2s var(--ease-smooth), --pool-a 1.2s var(--ease-smooth);
+}
+
+/* Hero: strongest pool, over the headline and the curator's portrait. */
+.night-wall[data-light='hero']::before { --pool-x: 68%; --pool-y: 16%; --pool-a: 0.2; }
+/* The collection: a gallery light from above. */
+.night-wall[data-light='warm']::before { --pool-x: 50%; --pool-y: 0%;  --pool-a: 0.14; }
+/* Workshop, career, volunteering: softer, off to one side. */
+.night-wall[data-light='soft']::before { --pool-x: 24%; --pool-y: 8%;  --pool-a: 0.1; }
+/* Testimonials, contact, guestbook: the lights going down near the exit. */
+.night-wall[data-light='dim']::before  { --pool-x: 50%; --pool-y: 100%; --pool-a: 0.08; }
+
+[dir='rtl'] .night-wall[data-light='hero']::before { --pool-x: 32%; }
+[dir='rtl'] .night-wall[data-light='soft']::before { --pool-x: 76%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .night-wall::before { transition: none; }
+}

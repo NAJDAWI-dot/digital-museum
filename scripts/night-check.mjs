@@ -1,0 +1,299 @@
+// Behaviour checks for the "gallery at night" redesign.
+//
+//   npm run build && npx vite preview --port 4173 --strictPort &
+//   node scripts/night-check.mjs smoke nightwall …   (no names = every check)
+//
+// Playwright is not a dependency: it resolves from the global install, the
+// same ad hoc approach as scripts/vr-capture.mjs. Prints PASS/FAIL per check
+// and exits 1 when any fail. A page error during a check fails it.
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const { INITIAL_PROJECTS } = await import('../src/data/projects.js');
+
+const BASE = process.env.NIGHT_URL || 'http://localhost:4173/digital-museum/';
+
+const REPOS = [
+  { name: 'sample-firmware', html_url: 'https://github.com/x/sample-firmware', description: 'Sample repo', language: 'C++', stargazers_count: 3, pushed_at: '2026-12-01T00:00:00Z', fork: false, archived: false },
+  { name: 'sample-site', html_url: 'https://github.com/x/sample-site', description: 'Another sample', language: 'JavaScript', stargazers_count: 1, pushed_at: '2026-11-20T00:00:00Z', fork: false, archived: false },
+];
+
+class CheckFailed extends Error {}
+
+function makeCtx(browser, errors) {
+  const contexts = [];
+  const ctx = {
+    page: null,
+    expect(cond, message) { if (!cond) throw new CheckFailed(message); },
+    async open(lang = 'en', { mobile = false, reduced = false, hash = '' } = {}) {
+      const context = await browser.newContext({
+        viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+        hasTouch: mobile,
+        isMobile: mobile,
+        reducedMotion: reduced ? 'reduce' : 'no-preference',
+      });
+      contexts.push(context);
+      await context.addInitScript(l => { try { localStorage.setItem('museum_lang', l); } catch { /* ignore */ } }, lang);
+      await context.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(REPOS) }));
+      await context.route(/counterapi|goatcounter|supabase\.co|challenges\.cloudflare/, r => r.abort());
+      const page = await context.newPage();
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(BASE + hash, { waitUntil: 'load' });
+      await page.waitForSelector('.preloader', { state: 'detached', timeout: 15_000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      ctx.page = page;
+      return page;
+    },
+    async close() { for (const c of contexts.splice(0)) await c.close(); },
+  };
+  return ctx;
+}
+
+const CHECKS = {
+  async smoke(ctx) {
+    const page = await ctx.open('en');
+    const title = await page.title();
+    ctx.expect(title.includes('Hashem Najdawi'), `title was "${title}"`);
+  },
+
+  async nightwall(ctx) {
+    const page = await ctx.open('en');
+    ctx.expect(await page.locator('.night-wall').count() === 1, '.night-wall missing');
+    for (const sel of ['.hero-particles', '.hero-orb', '.hero-blob']) {
+      ctx.expect(await page.locator(sel).count() === 0, `${sel} still present`);
+    }
+    const light = () => page.locator('.night-wall').getAttribute('data-light');
+    await page.waitForTimeout(400);
+    ctx.expect(await light() === 'hero', `at top data-light was ${await light()}`);
+    for (const [sel, want] of [['#gallery', 'warm'], ['#contact', 'dim']]) {
+      await centre(page, sel);
+      await page.waitForTimeout(600);
+      ctx.expect(await light() === want, `at ${sel} data-light was ${await light()}, wanted ${want}`);
+    }
+  },
+
+  async scroll(ctx) {
+    const page = await ctx.open('en');
+    for (const sel of ['[class*="morph-divider"]', '[class*="liquid"]', '[class*="exhibit-dolly"]', '[class*="exhibit-carousel"]']) {
+      ctx.expect(await page.locator(sel).count() === 0, `${sel} still present`);
+    }
+    const rules = await page.locator('.room-rule').allTextContents();
+    ctx.expect(rules.length === 3, `${rules.length} room rules`);
+    ['Room I ', 'Room II ', 'Room III '].forEach((r, i) =>
+      ctx.expect((rules[i] || '').includes(r.trim()) && (rules[i] || '').startsWith(r.trim()), `rule ${i} was "${rules[i]}"`));
+    await page.locator('.navbar-link', { hasText: /gallery/i }).first().click();
+    await page.waitForTimeout(2000);
+    const top = await page.evaluate(() => document.querySelector('#gallery').getBoundingClientRect().top);
+    ctx.expect(Math.abs(top) <= 120, `#gallery top was ${Math.round(top)}px from viewport top`);
+  },
+
+  async reduced(ctx) {
+    const page = await ctx.open('en', { reduced: true });
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(500);
+    const els = await page.evaluate(() => [...document.querySelectorAll('[data-lights-up]')].map(e => [e.className, getComputedStyle(e).opacity]));
+    ctx.expect(els.length > 10, `only ${els.length} [data-lights-up] elements`);
+    const dim = els.filter(([, o]) => o !== '1');
+    ctx.expect(dim.length === 0, `${dim.length} not fully lit, e.g. ${JSON.stringify(dim[0])}`);
+  },
+
+  async cursor(ctx) {
+    for (const [lang, word] of [['en', 'View'], ['ar', 'عرض']]) {
+      const page = await ctx.open(lang);
+      ctx.expect(await page.locator('.torch').count() === 1, `${lang}: .torch missing`);
+      const hidden = await page.evaluate(() => {
+        if (getComputedStyle(document.body).cursor === 'none') return 'body';
+        const card = document.querySelector('.pcard');
+        const el = [card, ...card.querySelectorAll('*')].find(e => getComputedStyle(e).cursor === 'none');
+        return el ? el.className : null;
+      });
+      ctx.expect(!hidden, `${lang}: cursor none on ${hidden}`);
+      const card = page.locator('.pcard').first();
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1200);
+      await page.mouse.move(5, 5);
+      await card.hover();
+      await page.waitForTimeout(300);
+      const label = page.locator('.torch-label');
+      ctx.expect(await label.isVisible(), `${lang}: .torch-label not visible over a card`);
+      const text = (await label.textContent()).trim();
+      ctx.expect(text === word, `${lang}: label was "${text}", wanted "${word}"`);
+    }
+    const phone = await ctx.open('en', { mobile: true });
+    ctx.expect(await phone.locator('.torch').count() === 0, 'phone: .torch rendered on touch');
+  },
+
+  async frames(ctx) {
+    const page = await ctx.open('en');
+    const cards = await page.evaluate(() => [...document.querySelectorAll('.pcard')].map(c => ({
+      framed: !!c.querySelector('.frame img'),
+      tilt: /rotateX/.test(c.style.transform || ''),
+    })));
+    ctx.expect(cards.length > 0, 'no .pcard');
+    ctx.expect(cards.every(c => c.framed), `${cards.filter(c => !c.framed).length} cards without a framed cover`);
+    ctx.expect(!cards.some(c => c.tilt), 'a card still tilts (rotateX)');
+    ctx.expect(await page.locator('.vol-wall .frame').count() >= 1, 'no framed volunteering prints');
+  },
+
+  wall: ctx => wallCheck(ctx, 'en', 'ArrowRight'),
+  'wall-rtl': ctx => wallCheck(ctx, 'ar', 'ArrowLeft'),
+
+  async room(ctx) {
+    const page = await ctx.open('en');
+    const card = page.locator('#gallery .pcard').first();
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    const cardTitle = (await card.locator('.pcard-title').textContent()).trim();
+    await card.click();
+    const room = page.locator('.exhibit-room');
+    await room.waitFor({ timeout: 3000 });
+    const [w, iw] = await page.evaluate(() => [document.querySelector('.exhibit-room').getBoundingClientRect().width, window.innerWidth]);
+    ctx.expect(Math.abs(w - iw) < 1, `room width ${w} vs viewport ${iw}`);
+    const id = INITIAL_PROJECTS.find(p => p.title === cardTitle)?.id;
+    ctx.expect(await page.evaluate(() => location.hash) === `#exhibit-${id}`, `hash was ${await page.evaluate(() => location.hash)}`);
+    ctx.expect((await roomTitle(page)).includes(cardTitle), 'room title does not match the card');
+    await page.goBack();
+    await page.waitForTimeout(800);
+    ctx.expect(await room.count() === 0, 'Back did not close the room');
+  },
+
+  async 'room-deeplink'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1797112800000' });
+    await page.locator('.exhibit-room').waitFor({ timeout: 3000 });
+    const first = await roomTitle(page);
+    ctx.expect(first.includes('MMRC 26'), `title was "${first}"`);
+    await page.locator('.room-next').click();
+    await page.waitForTimeout(500);
+    const second = await roomTitle(page);
+    ctx.expect(second && second !== first, `next did not change the title ("${second}")`);
+    const hash = await page.evaluate(() => location.hash);
+    const want = INITIAL_PROJECTS.find(p => second.includes(p.title))?.id;
+    ctx.expect(hash === `#exhibit-${want}`, `hash after next was ${hash}`);
+  },
+
+  async 'room-escape'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1797112800000' });
+    const room = page.locator('.exhibit-room');
+    await room.waitFor({ timeout: 3000 });
+    const shot = page.locator('.room-shots .frame-open').first();
+    await shot.scrollIntoViewIfNeeded();
+    await shot.click();
+    const wall = page.locator('.gallery-wall');
+    await wall.waitFor({ timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    ctx.expect(await wall.count() === 0, 'first Escape did not close the wall');
+    ctx.expect(await room.count() === 1, 'first Escape closed the room too');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
+    ctx.expect(await room.count() === 0, 'second Escape did not close the room');
+  },
+
+  async 'room-chat-escape'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1797112800000' });
+    const room = page.locator('.exhibit-room');
+    await room.waitFor({ timeout: 3000 });
+    await page.locator('.curator-fab').click();
+    const chat = page.locator('.curator-panel');
+    await chat.waitFor({ timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    ctx.expect(await chat.count() === 0, 'Escape did not close the curator chat');
+    ctx.expect(await room.count() === 1, 'Escape closed the room instead of only the chat');
+  },
+
+  async 'room-badhash'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-does-not-exist' });
+    await page.waitForTimeout(800);
+    ctx.expect(await page.locator('.exhibit-room').count() === 0, 'a room opened for an unknown id');
+  },
+
+  async 'room-all'(ctx) {
+    for (const p of INITIAL_PROJECTS) {
+      const page = await ctx.open('en', { hash: `#exhibit-${p.id}` });
+      await page.locator('.exhibit-room').waitFor({ timeout: 3000 }).catch(() => {});
+      const title = await roomTitle(page);
+      ctx.expect(title && title.includes(p.title), `${p.id}: room title was "${title}"`);
+      await ctx.close();
+    }
+  },
+
+  async 'room-rtl'(ctx) {
+    const page = await ctx.open('ar', { hash: '#exhibit-p1797112800000' });
+    await page.locator('.exhibit-room').waitFor({ timeout: 3000 });
+    const i = INITIAL_PROJECTS.findIndex(p => p.id === 'p1797112800000');
+    const nextTitle = INITIAL_PROJECTS[(i + 1) % INITIAL_PROJECTS.length].title;
+    await page.locator('.room-next').focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(500);
+    const title = await roomTitle(page);
+    ctx.expect(title.includes(nextTitle), `ArrowLeft in Arabic went to "${title}", wanted "${nextTitle}"`);
+  },
+};
+
+const roomTitle = async page => ((await page.locator('#exhibit-room-title').textContent({ timeout: 2000 }).catch(() => null)) || '').trim();
+
+async function wallCheck(ctx, lang, forwardKey) {
+  const page = await ctx.open(lang);
+  const opener = page.locator('.vol-wall .frame-open').first();
+  await opener.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  await opener.click();
+  const wall = page.locator('.gallery-wall[role="dialog"]');
+  await wall.waitFor({ timeout: 3000 });
+  const count = () => page.locator('.gallery-wall-count').textContent();
+  const first = await count();
+  const m = first.match(/^1 \/ (\d+)$/);
+  ctx.expect(m, `${lang}: counter was "${first}"`);
+  await page.keyboard.press(forwardKey);
+  await page.waitForTimeout(200);
+  ctx.expect(await count() === `2 / ${m[1]}`, `${lang}: after ${forwardKey} counter was "${await count()}"`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(700);
+  ctx.expect(await wall.count() === 0, `${lang}: wall still open after Escape`);
+  const back = await page.evaluate(() => document.activeElement?.classList.contains('frame-open') && !!document.activeElement.closest('.vol-wall'));
+  ctx.expect(back, `${lang}: focus did not return to the photo`);
+}
+
+// Puts the element's middle at the viewport's middle (or as close as the
+// page allows), going around Lenis so the position is exact.
+async function centre(page, sel) {
+  await page.evaluate(s => {
+    const el = document.querySelector(s);
+    const r = el.getBoundingClientRect();
+    const y = window.scrollY + r.top + Math.min(r.height, window.innerHeight) / 2 - window.innerHeight / 2;
+    if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo(0, y);
+  }, sel);
+}
+
+async function main() {
+  const names = process.argv.slice(2);
+  const run = names.length ? names : Object.keys(CHECKS);
+  const browser = await chromium.launch();
+  let failed = 0;
+  for (const name of run) {
+    const check = CHECKS[name];
+    if (!check) { console.log(`FAIL ${name}: no such check`); failed++; continue; }
+    const errors = [];
+    const ctx = makeCtx(browser, errors);
+    try {
+      await check(ctx);
+      if (errors.length) throw new CheckFailed(`page error: ${errors[0]}`);
+      console.log(`PASS ${name}`);
+    } catch (e) {
+      failed++;
+      console.log(`FAIL ${name}: ${e instanceof CheckFailed ? e.message : e.stack || e}`);
+    } finally {
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  process.exit(failed ? 1 : 0);
+}
+
+main();

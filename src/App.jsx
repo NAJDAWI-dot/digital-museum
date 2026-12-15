@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { MuseumProvider, useMuseum } from './context/MuseumContext';
 import Cursor from './components/Cursor';
+import NightWall from './components/NightWall';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -21,9 +22,8 @@ import GuidedTour from './components/GuidedTour';
 import VisitorDelight from './components/VisitorDelight';
 import StatusRoom from './components/StatusRoom';
 import ScrollProgress from './components/anim/ScrollProgress';
-import ExhibitDolly from './components/ExhibitDolly';
-import MorphDivider from './components/MorphDivider';
-import LiquidTransition from './components/LiquidTransition';
+import RoomRule from './components/RoomRule';
+import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
 import './App.css';
 
@@ -41,6 +41,7 @@ const prefersReducedMotion = () =>
 
 function MuseumApp() {
   const { settings, adminPanel } = useMuseum();
+  const { t } = useTranslation();
 
   // Latches true on the first editor open — from then on the panel stays
   // mounted (hidden by its own AnimatePresence) so closing animates properly.
@@ -68,9 +69,9 @@ function MuseumApp() {
     if (reduced) return; // native scrolling; Lenis smoothing off
 
     const lenis = new Lenis({
-      lerp: 0.07,
+      lerp: 0.12,
       smoothWheel: true,
-      wheelMultiplier: 1.1,
+      wheelMultiplier: 1,
       touchMultiplier: 2,
     });
 
@@ -80,7 +81,7 @@ function MuseumApp() {
     }
     requestAnimationFrame(raf);
 
-    // Exposed so the liquid page-transition can jump scroll without fighting Lenis.
+    // Exposed so menu links and the guided tour can glide without fighting Lenis.
     window.__lenis = lenis;
 
     return () => { lenis.destroy(); delete window.__lenis; };
@@ -116,6 +117,7 @@ function MuseumApp() {
         <Preloader onReveal={handleReveal} onDone={handleDone} />
       )}
       <div className="site-wrapper grain-overlay">
+        <NightWall />
         <ScrollProgress />
         <Navbar revealed={revealed} />
         <main>
@@ -123,12 +125,12 @@ function MuseumApp() {
           <Showreel />
           <NowBlock />
           <FeaturedBanner />
-          <ExhibitDolly />
-          <MorphDivider />
+          <RoomRule numeral="I" label={t('rooms.collection')} />
           <Gallery />
+          <RoomRule numeral="II" label={t('rooms.workshop')} />
           <Toolkit />
           <Workshop />
-          <MorphDivider />
+          <RoomRule numeral="III" label={t('rooms.archive')} />
           <Timeline />
           <Volunteering />
           <Testimonials />
@@ -148,7 +150,6 @@ function MuseumApp() {
       <GuidedTour />
       <VisitorDelight />
       <StatusRoom />
-      <LiquidTransition />
     </>
   );
 }

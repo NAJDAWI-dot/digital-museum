@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useMuseum } from '../context/MuseumContext';
 import ShimmeringText from './anim/ShimmeringText';
 import MotionCarousel from './anim/MotionCarousel';
@@ -13,13 +14,11 @@ export default function Testimonials() {
   if (!testimonials || testimonials.length === 0) return null;
 
   return (
-    <section id="testimonials" className="testimonials-section" ref={ref}>
+    <section id="testimonials" className="testimonials-section" data-light="dim" ref={ref}>
       <div className="container">
         <motion.div
           className="testimonials-header"
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <div className="section-label"><ShimmeringText text="Endorsements" /></div>
           <h2 className="testimonials-title serif">What people say</h2>
@@ -51,9 +50,7 @@ function TestimonialCard({ item, index, inView }) {
   return (
     <motion.figure
       className="testimonial-card"
-      initial={{ opacity: 0, y: 32 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 * index }}
+      {...lightsUp(inView, 0.1 * index)}
     >
       <span className="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
       <blockquote className="testimonial-quote">{item.quote}</blockquote>

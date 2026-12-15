@@ -1,4 +1,26 @@
 {
+  "room": {
+    "exhibit": "Exhibit {{n}}",
+    "prev": "Previous exhibit",
+    "next": "Next exhibit",
+    "close": "Close exhibit"
+  },
+  "wall": {
+    "photo": "Photo {{n}}",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "close": "Close"
+  },
+  "cursor": {
+    "view": "View",
+    "open": "Open"
+  },
+  "rooms": {
+    "room": "Room {{n}}",
+    "collection": "The Collection",
+    "workshop": "The Workshop",
+    "archive": "The Archive"
+  },
   "nav": {
     "gallery": "Gallery",
     "featured": "Featured",

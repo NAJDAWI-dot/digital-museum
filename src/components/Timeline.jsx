@@ -21,7 +21,7 @@ export default function Timeline() {
   if (!timeline || timeline.length === 0) return null;
 
   return (
-    <section id="career" className="timeline-section" ref={containerRef}>
+    <section id="career" className="timeline-section" data-light="soft" ref={containerRef}>
       <div className="container">
         <div className="timeline-header">
           <h2 className="timeline-title serif">{t('timeline.title')}</h2>

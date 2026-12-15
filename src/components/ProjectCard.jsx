@@ -1,45 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
+import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
-import { resolveAsset, isRealLink } from '../lib/assets';
+import { isRealLink } from '../lib/assets';
+import Frame from './Frame';
 import { getCount, incrementCount } from '../utils/counterApi';
 import SlidingNumber from './anim/SlidingNumber';
 import './ProjectCard.css';
 
 export default function ProjectCard({ project, index, onEdit }) {
   const { isAdmin, deleteProject, setViewingProject } = useMuseum();
+  const { t: tr } = useTranslation();
   const ref    = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
   // Appreciation counts are fetched only as a card approaches the viewport —
   // one request per card the visitor actually reaches, not ten on page load.
   const nearView = useInView(ref, { once: true, margin: '200px' });
-
-  // 3D Tilt Logic
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  // Softer spring for smoother, more premium tilt
-  const springX = useSpring(x, { stiffness: 150, damping: 20 });
-  const springY = useSpring(y, { stiffness: 150, damping: 20 });
-  
-  // Only apply tilt on desktop to avoid mobile glitches
-  const rotateX = useTransform(springY, [-0.5, 0.5], ["6deg", "-6deg"]);
-  const rotateY = useTransform(springX, [-0.5, 0.5], ["-6deg", "6deg"]);
-
-  const handleMouseMove = (e) => {
-    if (!ref.current || window.matchMedia('(pointer: coarse)').matches) return;
-    const rect = ref.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    x.set(mouseX / width - 0.5);
-    y.set(mouseY / height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
 
   const collabNames = (project.collaborators || []).map(c => c.name).filter(Boolean);
 
@@ -84,59 +61,38 @@ export default function ProjectCard({ project, index, onEdit }) {
   return (
     <motion.article
       ref={ref}
-      className="pcard"
+      className="pcard frame-host"
       onClick={() => setViewingProject(project)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 0, y: 56 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.9, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
-      style={{ 
-        rotateX, 
-        rotateY, 
-        transformPerspective: 1200, 
-        transformStyle: "preserve-3d" 
-      }}
-      data-cursor
+      {...lightsUp(inView, index * 0.07)}
+      data-cursor-label={tr('cursor.view')}
     >
-      {/* ── Swatch / Cover ── shares a layoutId with the modal hero so the
-           image morphs seamlessly between the two on open/close. ── */}
-      <motion.div
-        layoutId={`cover-${project.id}`}
-        className={`pcard-swatch ${project.coverImage ? 'has-cover' : ''}`}
-        style={project.coverImage
-          ? { backgroundImage: `url(${resolveAsset(project.coverImage)})` }
-          : { background: project.color }
-        }
-        onClick={() => { x.set(0); y.set(0); setViewingProject(project); }}
-        role={project.coverImage ? 'img' : undefined}
-        aria-label={project.coverImage ? `Cover image for ${project.title}` : undefined}
+      {/* ── Cover, hung in a frame ── */}
+      <Frame
+        className="pcard-frame"
+        src={project.coverImage}
+        background={project.color}
+        alt={`${project.title}`}
+        ratio="16 / 10"
       >
-        {!project.coverImage && (
-          <div className="pcard-accent-dot" style={{ background: project.accentColor }}></div>
-        )}
-        {project.coverImage && <div className="pcard-cover-overlay"></div>}
-        <span className="pcard-view-label mono" aria-hidden="true">View Exhibit</span>
-
-        <div className="pcard-swatch-meta">
-          <div className="pcard-year"><span className="pcard-year-text">{project.year}</span></div>
-          {project.status && <div className="pcard-status"><span className="pcard-status-text">{project.status}</span></div>}
-        </div>
+        <span className="pcard-swatch-meta">
+          <span className="pcard-year"><span className="pcard-year-text">{project.year}</span></span>
+          {project.status && <span className="pcard-status"><span className="pcard-status-text">{project.status}</span></span>}
+        </span>
 
         {/* Screenshot count badge */}
         {project.screenshots?.length > 0 && (
-          <div className="pcard-photos-badge mono">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <span className="pcard-photos-badge mono">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
               <polyline points="21 15 16 10 5 21"/>
             </svg>
             {project.screenshots.length}
-          </div>
+          </span>
         )}
-      </motion.div>
+      </Frame>
 
       {/* ── Body ── */}
-      <div className="pcard-body" style={{ transform: "translateZ(30px)" }}>
+      <div className="pcard-body">
         <div className="pcard-meta">
           <span className="pcard-cat mono">{project.category}</span>
           <span className="pcard-index mono">— {String(index + 1).padStart(2, '0')}</span>
@@ -147,7 +103,7 @@ export default function ProjectCard({ project, index, onEdit }) {
             <button
               type="button"
               className="pcard-title-btn"
-              onClick={() => { x.set(0); y.set(0); setViewingProject(project); }}
+              onClick={(e) => { e.stopPropagation(); setViewingProject(project); }}
             >
               {project.title}
             </button>

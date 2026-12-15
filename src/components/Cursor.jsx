@@ -1,75 +1,70 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './Cursor.css';
 
-const isCoarsePointer = () =>
-  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+// A torch, not a replacement pointer: the native cursor stays, and a soft
+// warm glow follows it so the dark wall brightens a little where you look.
+// Over anything carrying data-cursor-label (exhibits, photos) a small pill
+// says what a click will do. Mouse and trackpad only; touch gets nothing.
+const finePointer = () =>
+  typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export default function Cursor() {
-  const dotRef  = useRef(null);
-  const ringRef = useRef(null);
+  const [enabled] = useState(finePointer);
+  const torchRef = useRef(null);
+  const labelRef = useRef(null);
 
   useEffect(() => {
-    // Disable on mobile/touch devices completely to save CPU
-    if (isCoarsePointer()) return;
-    let mx = 0, my = 0;
-    let rx = 0, ry = 0;
-    let raf;
+    if (!enabled) return;
+    const torch = torchRef.current;
+    const label = labelRef.current;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease = reduced ? 1 : 0.2;
+    let tx = 0, ty = 0, x = 0, y = 0;
+    let raf = 0;
+
+    // The loop runs only while the glow is catching up, then sleeps.
+    const tick = () => {
+      x += (tx - x) * ease;
+      y += (ty - y) * ease;
+      torch.style.translate = `${x}px ${y}px`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
 
     const onMove = (e) => {
-      mx = e.clientX;
-      my = e.clientY;
-      if (dotRef.current) {
-        dotRef.current.style.translate = `${mx}px ${my}px`;
-      }
+      tx = e.clientX; ty = e.clientY;
+      if (!torch.classList.contains('on')) { x = tx; y = ty; torch.classList.add('on'); }
+      label.style.translate = `${tx}px ${ty}px`;
+      if (!raf) raf = requestAnimationFrame(tick);
     };
-
-    const lerp = (a, b, t) => a + (b - a) * t;
-
-    const tick = () => {
-      rx = lerp(rx, mx, 0.08);
-      ry = lerp(ry, my, 0.08);
-      if (ringRef.current) {
-        ringRef.current.style.translate = `${rx}px ${ry}px`;
-      }
-      raf = requestAnimationFrame(tick);
+    const onOver = (e) => {
+      const host = e.target.closest?.('[data-cursor-label]');
+      const text = host?.getAttribute('data-cursor-label');
+      if (text) { label.textContent = text; label.classList.add('on'); }
+      else label.classList.remove('on');
     };
+    const onLeave = () => { torch.classList.remove('on'); label.classList.remove('on'); };
+    // A click usually opens something on top; don't leave a stale label.
+    const onDown = () => label.classList.remove('on');
 
-    const onEnterInteractive = () => {
-      ringRef.current?.classList.add('hover');
-      dotRef.current?.classList.add('hover');
-    };
-    const onLeaveInteractive = () => {
-      ringRef.current?.classList.remove('hover');
-      dotRef.current?.classList.remove('hover');
-    };
-
-    window.addEventListener('mousemove', onMove);
-    tick();
-
-    const addListeners = () => {
-      document.querySelectorAll('a,button,input,textarea,[data-cursor]').forEach(el => {
-        el.addEventListener('mouseenter', onEnterInteractive);
-        el.addEventListener('mouseleave', onLeaveInteractive);
-      });
-    };
-    addListeners();
-    const observer = new MutationObserver(addListeners);
-    observer.observe(document.body, { childList: true, subtree: true });
-
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerover', onOver, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    window.addEventListener('pointerdown', onDown, { passive: true });
     return () => {
-      window.removeEventListener('mousemove', onMove);
       cancelAnimationFrame(raf);
-      observer.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerover', onOver);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointerdown', onDown);
     };
-  }, []);
+  }, [enabled]);
 
-  // Hooks above always run; only the render is skipped on touch devices.
-  if (isCoarsePointer()) return null;
+  if (!enabled) return null;
 
   return (
     <>
-      <div className="cursor-dot" ref={dotRef}></div>
-      <div className="cursor-ring" ref={ringRef}></div>
+      <div className="torch" ref={torchRef} aria-hidden="true" />
+      <div className="torch-label" ref={labelRef} aria-hidden="true" />
     </>
   );
 }

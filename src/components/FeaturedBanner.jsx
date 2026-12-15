@@ -1,9 +1,10 @@
 import React from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
-import { resolveAsset } from '../lib/assets';
+import Frame from './Frame';
 import ShimmeringText from './anim/ShimmeringText';
 import Shine from './anim/Shine';
 import HighlightText from './anim/HighlightText';
@@ -19,13 +20,11 @@ export default function FeaturedBanner() {
   if (!featured) return null;
 
   return (
-    <section id="featured" className="featured-section" ref={ref}>
+    <section id="featured" className="featured-section" data-light="warm" ref={ref}>
       <div className="container">
         <motion.div
           className="featured-inner"
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <div className="featured-label-col">
             <div className="section-label"><ShimmeringText text={t('featured.eyebrow')} /></div>
@@ -33,10 +32,10 @@ export default function FeaturedBanner() {
 
           <Shine className="featured-shine">
           <div
-            className="featured-card"
+            className="featured-card frame-host"
             style={{ background: featured.color }}
             onClick={() => setViewingProject(featured)}
-            data-cursor
+            data-cursor-label={t('cursor.open')}
           >
             <div
               className="featured-glow"
@@ -72,15 +71,12 @@ export default function FeaturedBanner() {
               </div>
 
               {(featured.coverImage || (featured.images && featured.images.length > 0)) && (
-                <div className="featured-image-wrap">
-                  <img
-                    src={resolveAsset(featured.coverImage || featured.images[0])}
-                    alt={featured.title}
-                    className="featured-image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
+                <Frame
+                  className="featured-image-wrap"
+                  src={featured.coverImage || featured.images[0]}
+                  alt={featured.title}
+                  ratio="16 / 10"
+                />
               )}
             </div>
           </div>

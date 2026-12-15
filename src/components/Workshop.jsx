@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { isRealLink } from '../lib/assets';
@@ -71,7 +72,7 @@ export default function Workshop() {
   };
 
   return (
-    <section id="workshop" className="workshop-section" ref={ref}>
+    <section id="workshop" className="workshop-section" data-light="soft" ref={ref}>
       <div className="container">
         <header className="workshop-header">
           <div>
@@ -95,9 +96,7 @@ export default function Workshop() {
             {repos.map((r, i) => (
               <motion.li
                 key={r.id}
-                initial={{ opacity: 0, y: 24 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.7, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                {...lightsUp(inView, i * 0.06)}
               >
                 <a className="workshop-card" href={r.url} target="_blank" rel="noopener noreferrer">
                   <span className="workshop-name serif">{r.name}</span>

@@ -32,7 +32,7 @@
   position: relative;
   border-radius: 6px;
   overflow: hidden;
-  cursor: none;
+  cursor: pointer;
   border: 1px solid rgba(201, 169, 110, 0.2);
   transition: transform 0.5s var(--ease-smooth), border-color 0.5s ease;
 }
@@ -70,7 +70,7 @@
   background: transparent;
   padding: 0;
   margin: 0;
-  cursor: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;

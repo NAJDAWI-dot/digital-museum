@@ -1,7 +1,6 @@
 .timeline-section {
   padding: 8rem 0;
   position: relative;
-  background-color: var(--ink);
   overflow: hidden;
 }
 

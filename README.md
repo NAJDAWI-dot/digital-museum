@@ -7,10 +7,19 @@ shown as exhibits, each with a plaque, photos and a full write-up.
 
 ## What's inside
 
+The whole site is lit like a gallery at night: one dark wall behind every
+section, with a soft pool of light that follows the section you're reading.
+Sections brighten as they arrive, pictures hang in frames, and on a mouse or
+trackpad a faint torch follows the pointer.
+
 - **Hero** with the curator's portrait and a first-person intro
-- **Gallery** of exhibits, filterable by discipline, each opening into a detail
-  view with an exhibit plaque (problem, what I built, my role, the result),
-  screenshots, 3D models and an audio guide
+- **Gallery** of exhibits, filterable by discipline. Each exhibit opens as its
+  own full-screen **room**: framed cover, plaque (problem, what I built, my
+  role, the result), the write-up, framed screenshots, 3D model and audio
+  guide. A room has its own address (`/#exhibit-<id>`), so it can be shared,
+  and Back closes it.
+- **Gallery wall**: photos (exhibit screenshots, volunteering prints) open
+  full screen, one at a time, stepped with arrows, keys or a swipe
 - **The Toolkit**: skills linked to the exhibits that prove them
   (`src/data/skills.js`)
 - **The Workshop**: my latest public GitHub repositories, loaded live
@@ -40,6 +49,14 @@ VITE_TURNSTILE_SITE_KEY=...
 ```
 
 Other commands: `npm run build`, `npm run preview`, `npm run lint`.
+
+Behaviour checks for the lighting, rooms and gallery wall (Playwright must be
+installed; it isn't a dependency) run against a production preview:
+
+```bash
+npm run build && npx vite preview --port 4173 --strictPort &
+node scripts/night-check.mjs
+```
 
 ## Editing content
 

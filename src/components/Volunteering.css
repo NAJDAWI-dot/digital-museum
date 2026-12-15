@@ -131,7 +131,7 @@
   grid-template-columns: 1fr 1.25fr;
 }
 .vol-plaque--flip .vol-text { order: 2; }
-.vol-plaque--flip .vol-prints { order: 1; justify-content: flex-start; }
+.vol-plaque--flip .vol-prints { order: 1; }
 
 /* ── Plaque text ── */
 .vol-year {
@@ -186,51 +186,13 @@
 
 /* ── Print stack — mat-framed photos laid on the curator's desk ── */
 .vol-prints {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: 0.9rem;
+  align-content: center;
   padding: 0.5rem 0;
 }
-
-.vol-print {
-  --tilt: 0deg;
-  width: clamp(120px, 14vw, 170px);
-  aspect-ratio: 4/3;
-  padding: 8px;                    /* the linen mat around the print */
-  background: var(--paper);
-  border: none;
-  border-radius: 1px;
-  box-shadow: 0 14px 30px rgba(0,0,0,0.45);
-  transform: rotate(var(--tilt));
-  transition: transform 0.45s var(--ease-smooth), box-shadow 0.45s ease;
-  position: relative;
-}
-.vol-print + .vol-print {
-  margin-left: -2.2rem;
-}
-.vol-print:hover,
-.vol-print:focus-visible {
-  transform: rotate(0deg) translateY(-8px) scale(1.05);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.6);
-  z-index: 3;
-}
-.vol-print:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
-
-.vol-print img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vol-print { transition: none; }
-  .vol-print:hover,
-  .vol-print:focus-visible { transform: rotate(var(--tilt)); }
-}
+.vol-print .frame-mat { padding: 6px; }
 
 /* ── Show more ── */
 .vol-more-wrap {
@@ -273,11 +235,6 @@
   }
   .vol-plaque--flip .vol-text { order: 0; }
   .vol-plaque--flip .vol-prints { order: 0; }
-  .vol-prints {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .vol-print + .vol-print { margin-left: -1.2rem; }
+  .vol-prints { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.75rem; }
   .vol-ghost { font-size: clamp(4.5rem, 22vw, 6.5rem); top: -1rem; }
 }

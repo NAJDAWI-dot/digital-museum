@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useMuseum } from '../context/MuseumContext';
 import TypingText from './anim/TypingText';
 import './NowBlock.css';
@@ -36,9 +37,7 @@ export default function NowBlock() {
       <div className="container now-block-inner">
         <motion.div
           className="now-block-strip"
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <span className="now-block-indicator" aria-hidden="true">
             <span className="now-block-dot" />

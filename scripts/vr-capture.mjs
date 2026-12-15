@@ -9,11 +9,11 @@
 //
 // Determinism: reduced motion is emulated (the site's MotionConfig
 // respects it, so reveals render settled), and inherently dynamic chrome
-// (cursor, cat, toasts, live counters, videos) is hidden via injected CSS.
+// (torch cursor, toasts, live counters, videos) is hidden via injected CSS.
 import fs from 'node:fs';
 
 const HIDE_CSS = `
-  .cursor-dot, .cursor-ring, .museum-cat, .delight-toasts,
+  .torch, .torch-label, .delight-toasts,
   .likes-count, video { visibility: hidden !important; }
   *, *::before, *::after {
     animation-duration: 0.001s !important;
