@@ -55,7 +55,35 @@ const CHECKS = {
     const title = await page.title();
     ctx.expect(title.includes('Hashem Najdawi'), `title was "${title}"`);
   },
+
+  async nightwall(ctx) {
+    const page = await ctx.open('en');
+    ctx.expect(await page.locator('.night-wall').count() === 1, '.night-wall missing');
+    for (const sel of ['.hero-particles', '.hero-orb', '.hero-blob']) {
+      ctx.expect(await page.locator(sel).count() === 0, `${sel} still present`);
+    }
+    const light = () => page.locator('.night-wall').getAttribute('data-light');
+    await page.waitForTimeout(400);
+    ctx.expect(await light() === 'hero', `at top data-light was ${await light()}`);
+    for (const [sel, want] of [['#gallery', 'warm'], ['#contact', 'dim']]) {
+      await centre(page, sel);
+      await page.waitForTimeout(600);
+      ctx.expect(await light() === want, `at ${sel} data-light was ${await light()}, wanted ${want}`);
+    }
+  },
 };
+
+// Puts the element's middle at the viewport's middle (or as close as the
+// page allows), going around Lenis so the position is exact.
+async function centre(page, sel) {
+  await page.evaluate(s => {
+    const el = document.querySelector(s);
+    const r = el.getBoundingClientRect();
+    const y = window.scrollY + r.top + Math.min(r.height, window.innerHeight) / 2 - window.innerHeight / 2;
+    if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo(0, y);
+  }, sel);
+}
 
 async function main() {
   const names = process.argv.slice(2);

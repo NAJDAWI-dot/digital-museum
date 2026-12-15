@@ -19,7 +19,7 @@ export default function FeaturedBanner() {
   if (!featured) return null;
 
   return (
-    <section id="featured" className="featured-section" ref={ref}>
+    <section id="featured" className="featured-section" data-light="warm" ref={ref}>
       <div className="container">
         <motion.div
           className="featured-inner"

@@ -71,7 +71,7 @@ export default function Workshop() {
   };
 
   return (
-    <section id="workshop" className="workshop-section" ref={ref}>
+    <section id="workshop" className="workshop-section" data-light="soft" ref={ref}>
       <div className="container">
         <header className="workshop-header">
           <div>

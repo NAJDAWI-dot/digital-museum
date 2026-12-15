@@ -36,7 +36,7 @@ export default function Volunteering() {
   const hiddenCount = volunteering.length - VISIBLE_DEFAULT;
 
   return (
-    <section id="volunteering" className="volunteering-section" ref={ref}>
+    <section id="volunteering" className="volunteering-section" data-light="soft" ref={ref}>
       <div className="container">
         <header className="vol-header">
           <div>

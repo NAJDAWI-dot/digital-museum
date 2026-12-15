@@ -165,7 +165,7 @@ export default function Guestbook() {
   };
 
   return (
-    <section id="guestbook" className="guestbook-section" ref={sectionRef}>
+    <section id="guestbook" className="guestbook-section" data-light="dim" ref={sectionRef}>
       <div className="container">
         <motion.div
           className="guestbook-header"

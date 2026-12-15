@@ -13,7 +13,7 @@ export default function Testimonials() {
   if (!testimonials || testimonials.length === 0) return null;
 
   return (
-    <section id="testimonials" className="testimonials-section" ref={ref}>
+    <section id="testimonials" className="testimonials-section" data-light="dim" ref={ref}>
       <div className="container">
         <motion.div
           className="testimonials-header"

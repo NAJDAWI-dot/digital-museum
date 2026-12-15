@@ -25,7 +25,7 @@ export default function Gallery() {
   };
 
   return (
-    <section id="gallery" className="gallery-section">
+    <section id="gallery" className="gallery-section" data-light="warm">
       <div className="container">
 
         {/* Header */}

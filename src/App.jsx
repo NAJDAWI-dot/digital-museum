@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { MuseumProvider, useMuseum } from './context/MuseumContext';
 import Cursor from './components/Cursor';
+import NightWall from './components/NightWall';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -116,6 +117,7 @@ function MuseumApp() {
         <Preloader onReveal={handleReveal} onDone={handleDone} />
       )}
       <div className="site-wrapper grain-overlay">
+        <NightWall />
         <ScrollProgress />
         <Navbar revealed={revealed} />
         <main>

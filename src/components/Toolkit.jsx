@@ -17,7 +17,7 @@ export default function Toolkit() {
   if (groups.length === 0) return null;
 
   return (
-    <section id="toolkit" className="toolkit-section" ref={ref}>
+    <section id="toolkit" className="toolkit-section" data-light="soft" ref={ref}>
       <div className="container">
         <header className="toolkit-header">
           <h2 className="toolkit-title serif">{t('toolkit.title')}</h2>

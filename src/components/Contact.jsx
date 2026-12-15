@@ -33,7 +33,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="contact-section" ref={ref}>
+    <section id="contact" className="contact-section" data-light="dim" ref={ref}>
       <div className="container">
         <motion.div 
           className="contact-inner"
