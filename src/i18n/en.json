@@ -1,4 +1,10 @@
 {
+  "room": {
+    "exhibit": "Exhibit {{n}}",
+    "prev": "Previous exhibit",
+    "next": "Next exhibit",
+    "close": "Close exhibit"
+  },
   "wall": {
     "photo": "Photo {{n}}",
     "prev": "Previous photo",

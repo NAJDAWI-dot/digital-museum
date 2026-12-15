@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
+const { INITIAL_PROJECTS } = await import('../src/data/projects.js');
 
 const BASE = process.env.NIGHT_URL || 'http://localhost:4173/digital-museum/';
 
@@ -44,7 +45,7 @@ function makeCtx(browser, errors) {
       ctx.page = page;
       return page;
     },
-    async close() { for (const c of contexts) await c.close(); },
+    async close() { for (const c of contexts.splice(0)) await c.close(); },
   };
   return ctx;
 }
@@ -140,7 +141,88 @@ const CHECKS = {
 
   wall: ctx => wallCheck(ctx, 'en', 'ArrowRight'),
   'wall-rtl': ctx => wallCheck(ctx, 'ar', 'ArrowLeft'),
+
+  async room(ctx) {
+    const page = await ctx.open('en');
+    const card = page.locator('#gallery .pcard').first();
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    const cardTitle = (await card.locator('.pcard-title').textContent()).trim();
+    await card.click();
+    const room = page.locator('.exhibit-room');
+    await room.waitFor({ timeout: 3000 });
+    const [w, iw] = await page.evaluate(() => [document.querySelector('.exhibit-room').getBoundingClientRect().width, window.innerWidth]);
+    ctx.expect(Math.abs(w - iw) < 1, `room width ${w} vs viewport ${iw}`);
+    const id = INITIAL_PROJECTS.find(p => p.title === cardTitle)?.id;
+    ctx.expect(await page.evaluate(() => location.hash) === `#exhibit-${id}`, `hash was ${await page.evaluate(() => location.hash)}`);
+    ctx.expect((await roomTitle(page)).includes(cardTitle), 'room title does not match the card');
+    await page.goBack();
+    await page.waitForTimeout(800);
+    ctx.expect(await room.count() === 0, 'Back did not close the room');
+  },
+
+  async 'room-deeplink'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1797112800000' });
+    await page.locator('.exhibit-room').waitFor({ timeout: 3000 });
+    const first = await roomTitle(page);
+    ctx.expect(first.includes('MMRC 26'), `title was "${first}"`);
+    await page.locator('.room-next').click();
+    await page.waitForTimeout(500);
+    const second = await roomTitle(page);
+    ctx.expect(second && second !== first, `next did not change the title ("${second}")`);
+    const hash = await page.evaluate(() => location.hash);
+    const want = INITIAL_PROJECTS.find(p => second.includes(p.title))?.id;
+    ctx.expect(hash === `#exhibit-${want}`, `hash after next was ${hash}`);
+  },
+
+  async 'room-escape'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1797112800000' });
+    const room = page.locator('.exhibit-room');
+    await room.waitFor({ timeout: 3000 });
+    const shot = page.locator('.room-shots .frame-open').first();
+    await shot.scrollIntoViewIfNeeded();
+    await shot.click();
+    const wall = page.locator('.gallery-wall');
+    await wall.waitFor({ timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    ctx.expect(await wall.count() === 0, 'first Escape did not close the wall');
+    ctx.expect(await room.count() === 1, 'first Escape closed the room too');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
+    ctx.expect(await room.count() === 0, 'second Escape did not close the room');
+  },
+
+  async 'room-badhash'(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-does-not-exist' });
+    await page.waitForTimeout(800);
+    ctx.expect(await page.locator('.exhibit-room').count() === 0, 'a room opened for an unknown id');
+  },
+
+  async 'room-all'(ctx) {
+    for (const p of INITIAL_PROJECTS) {
+      const page = await ctx.open('en', { hash: `#exhibit-${p.id}` });
+      await page.locator('.exhibit-room').waitFor({ timeout: 3000 }).catch(() => {});
+      const title = await roomTitle(page);
+      ctx.expect(title && title.includes(p.title), `${p.id}: room title was "${title}"`);
+      await ctx.close();
+    }
+  },
+
+  async 'room-rtl'(ctx) {
+    const page = await ctx.open('ar', { hash: '#exhibit-p1797112800000' });
+    await page.locator('.exhibit-room').waitFor({ timeout: 3000 });
+    const i = INITIAL_PROJECTS.findIndex(p => p.id === 'p1797112800000');
+    const nextTitle = INITIAL_PROJECTS[(i + 1) % INITIAL_PROJECTS.length].title;
+    await page.locator('.room-next').focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(500);
+    const title = await roomTitle(page);
+    ctx.expect(title.includes(nextTitle), `ArrowLeft in Arabic went to "${title}", wanted "${nextTitle}"`);
+  },
 };
+
+const roomTitle = async page => ((await page.locator('#exhibit-room-title').textContent({ timeout: 2000 }).catch(() => null)) || '').trim();
 
 async function wallCheck(ctx, lang, forwardKey) {
   const page = await ctx.open(lang);

@@ -44,7 +44,7 @@
 .gallery-wall-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
 .gallery-wall-btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
 .gallery-wall-btn:disabled { opacity: 0.3; cursor: default; }
-[dir='rtl'] .gallery-wall-arrow { transform: scaleX(-1); }
+/* ‹ › are bidi-mirrored glyphs: in Arabic they already point the right way. */
 
 .gallery-wall-track {
   position: relative;
