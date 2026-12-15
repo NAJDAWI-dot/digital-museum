@@ -10,6 +10,9 @@ export default function ProjectCard({ project, index, onEdit }) {
   const { isAdmin, deleteProject, setViewingProject } = useMuseum();
   const ref    = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
+  // Appreciation counts are fetched only as a card approaches the viewport —
+  // one request per card the visitor actually reaches, not ten on page load.
+  const nearView = useInView(ref, { once: true, margin: '200px' });
 
   // 3D Tilt Logic
   const x = useMotionValue(0);
@@ -47,10 +50,13 @@ export default function ProjectCard({ project, index, onEdit }) {
   });
 
   useEffect(() => {
+    if (!nearView) return;
+    let cancelled = false;
     getCount(project.id).then(count => {
-      if (count !== null) setLikes(count);
+      if (!cancelled && count !== null) setLikes(count);
     });
-  }, [project.id]);
+    return () => { cancelled = true; };
+  }, [project.id, nearView]);
 
   const handleLike = (e) => {
     e.stopPropagation();

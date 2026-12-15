@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 import { useMuseum } from '../context/MuseumContext';
 import { resolveAsset, isRealLink } from '../lib/assets';
 import ExhibitReel from './ExhibitReel';
@@ -12,6 +11,11 @@ import CuratorChat from './CuratorChat';
 import './ProjectModal.css';
 
 const PLAQUE_KEYS = ['problem', 'built', 'role', 'result'];
+
+// The Markdown renderer (react-markdown + its parser, ~100 KB) is only needed
+// once an exhibit is opened and its write-up expanded, so it loads on demand
+// instead of riding in the bundle every visitor downloads.
+const ReactMarkdown = lazy(() => import('react-markdown'));
 
 // Collapsed write-ups clip with CSS line-clamp, which doesn't clip
 // predictably across mixed block elements (headings, lists) — so the
@@ -307,7 +311,9 @@ export default function ProjectModal() {
                     <p className="modal-long-desc clamped">{stripMarkdown(writeup)}</p>
                   ) : (
                     <div className="modal-long-desc modal-long-desc-md">
-                      <ReactMarkdown>{writeup}</ReactMarkdown>
+                      <Suspense fallback={<p>{stripMarkdown(writeup)}</p>}>
+                        <ReactMarkdown>{writeup}</ReactMarkdown>
+                      </Suspense>
                     </div>
                   )}
                   {writeupIsLong && (
