@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useMuseum } from '../context/MuseumContext';
 import { resolveAsset, isRealLink } from '../lib/assets';
 import { getCount, incrementCount } from '../utils/counterApi';
@@ -88,9 +89,7 @@ export default function ProjectCard({ project, index, onEdit }) {
       onClick={() => setViewingProject(project)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 0, y: 56 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.9, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+      {...lightsUp(inView, index * 0.07)}
       style={{ 
         rotateX, 
         rotateY, 

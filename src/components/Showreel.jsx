@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { resolveAsset } from '../lib/assets';
 import ShimmeringText from './anim/ShimmeringText';
@@ -39,9 +40,7 @@ export default function Showreel() {
       <div className="container">
         <motion.div
           className="showreel-inner"
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <div className="section-label">
             <ShimmeringText text={t('highlights.eyebrow')} />

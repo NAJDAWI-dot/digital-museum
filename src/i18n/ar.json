@@ -1,4 +1,10 @@
 {
+  "rooms": {
+    "room": "القاعة {{n}}",
+    "collection": "المجموعة",
+    "workshop": "الورشة",
+    "archive": "الأرشيف"
+  },
   "nav": {
     "gallery": "المعرض",
     "featured": "المميز",

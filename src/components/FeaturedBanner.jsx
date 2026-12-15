@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
@@ -23,9 +24,7 @@ export default function FeaturedBanner() {
       <div className="container">
         <motion.div
           className="featured-inner"
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <div className="featured-label-col">
             <div className="section-label"><ShimmeringText text={t('featured.eyebrow')} /></div>

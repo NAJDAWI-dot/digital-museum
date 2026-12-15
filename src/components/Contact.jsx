@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useRef } from 'react';
 import { useMuseum } from '../context/MuseumContext';
 import { getCount, incrementCount } from '../utils/counterApi';
@@ -37,9 +38,7 @@ export default function Contact() {
       <div className="container">
         <motion.div 
           className="contact-inner"
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          {...lightsUp(inView)}
         >
           <div className="contact-content">
             <h2 className="contact-title serif">{t('contact.title')}</h2>

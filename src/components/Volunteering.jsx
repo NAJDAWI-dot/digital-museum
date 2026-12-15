@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { resolveAsset } from '../lib/assets';
@@ -54,9 +55,7 @@ export default function Volunteering() {
             <motion.li
               key={item.id}
               className={`vol-plaque ${i % 2 === 1 ? 'vol-plaque--flip' : ''}`}
-              initial={{ opacity: 0, y: 40 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: (i % VISIBLE_DEFAULT) * 0.12, ease: [0.16, 1, 0.3, 1] }}
+              {...lightsUp(inView, (i % VISIBLE_DEFAULT) * 0.12)}
             >
               <span className="vol-ghost serif" aria-hidden="true">{ghostYear(item.year)}</span>
 

@@ -1,4 +1,10 @@
 {
+  "rooms": {
+    "room": "Room {{n}}",
+    "collection": "The Collection",
+    "workshop": "The Workshop",
+    "archive": "The Archive"
+  },
   "nav": {
     "gallery": "Gallery",
     "featured": "Featured",

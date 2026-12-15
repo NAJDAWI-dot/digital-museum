@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
+import { scrollToTarget } from '../lib/scrollTo';
 import './Navbar.css';
 
 export default function Navbar({ revealed = true }) {
@@ -61,7 +62,7 @@ export default function Navbar({ revealed = true }) {
               onClick={(e) => {
                 e.preventDefault();
                 setMenuOpen(false);
-                window.dispatchEvent(new CustomEvent('liquid-nav', { detail: { target: l.href } }));
+                scrollToTarget(l.href);
               }}
             >
               {l.label}

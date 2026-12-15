@@ -71,6 +71,34 @@ const CHECKS = {
       ctx.expect(await light() === want, `at ${sel} data-light was ${await light()}, wanted ${want}`);
     }
   },
+
+  async scroll(ctx) {
+    const page = await ctx.open('en');
+    for (const sel of ['[class*="morph-divider"]', '[class*="liquid"]', '[class*="exhibit-dolly"]', '[class*="exhibit-carousel"]']) {
+      ctx.expect(await page.locator(sel).count() === 0, `${sel} still present`);
+    }
+    const rules = await page.locator('.room-rule').allTextContents();
+    ctx.expect(rules.length === 3, `${rules.length} room rules`);
+    ['Room I ', 'Room II ', 'Room III '].forEach((r, i) =>
+      ctx.expect((rules[i] || '').includes(r.trim()) && (rules[i] || '').startsWith(r.trim()), `rule ${i} was "${rules[i]}"`));
+    await page.locator('.navbar-link', { hasText: /gallery/i }).first().click();
+    await page.waitForTimeout(2000);
+    const top = await page.evaluate(() => document.querySelector('#gallery').getBoundingClientRect().top);
+    ctx.expect(Math.abs(top) <= 120, `#gallery top was ${Math.round(top)}px from viewport top`);
+  },
+
+  async reduced(ctx) {
+    const page = await ctx.open('en', { reduced: true });
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(500);
+    const els = await page.evaluate(() => [...document.querySelectorAll('[data-lights-up]')].map(e => [e.className, getComputedStyle(e).opacity]));
+    ctx.expect(els.length > 10, `only ${els.length} [data-lights-up] elements`);
+    const dim = els.filter(([, o]) => o !== '1');
+    ctx.expect(dim.length === 0, `${dim.length} not fully lit, e.g. ${JSON.stringify(dim[0])}`);
+  },
 };
 
 // Puts the element's middle at the viewport's middle (or as close as the

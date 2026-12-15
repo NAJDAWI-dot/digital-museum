@@ -1,5 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { lightsUp } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { buildToolkit } from '../data/skills';
@@ -30,9 +31,7 @@ export default function Toolkit() {
             <motion.div
               key={g.id}
               className="toolkit-group"
-              initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: gi * 0.12, ease: [0.16, 1, 0.3, 1] }}
+              {...lightsUp(inView, gi * 0.12)}
             >
               <h3 className="toolkit-group-title mono">{t(`toolkit.groups.${g.id}`)}</h3>
               <ul className="toolkit-list">
