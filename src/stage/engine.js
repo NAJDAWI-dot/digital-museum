@@ -18,7 +18,7 @@ function createEngine() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setScissorTest(true);
   const buffer = renderer.domElement;
-  const environment = studio(renderer);
+  const environment = studio(renderer).texture;
   const views = new Set();
   let sharp = Math.min(devicePixelRatio, lite ? 1.5 : 1.75),
     raf = 0,

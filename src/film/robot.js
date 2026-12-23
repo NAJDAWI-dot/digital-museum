@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { resolveAsset } from '../lib/assets';
 
@@ -107,11 +108,16 @@ const WHEELS = [
   [83.9, 54, -31.2],
 ];
 
-export async function loadRobot(manager) {
+// `worn`: sheet metal as a workshop leaves it, for a lamp hanging right above it.
+export async function loadRobot(manager, { worn = false } = {}) {
   const M = (o) => new THREE.MeshStandardMaterial(o),
     streaks = brushed();
   const alu = M({ color: 0xb4bbc5, metalness: 0.8, roughness: 0.85, roughnessMap: streaks });
-  const steel = M({ color: 0xb9bec6, metalness: 1, roughness: 0.34 }),
+  const steel = M(
+      worn
+        ? { color: 0xb4b8be, metalness: 1, roughness: 1, roughnessMap: streaks }
+        : { color: 0xb9bec6, metalness: 1, roughness: 0.34 },
+    ),
     black = M({ color: 0x151517, roughness: 0.55 }),
     green = M({ color: 0x1c8a45, roughness: 0.5 });
   const yellow = M({ color: 0xf0a010, roughness: 0.42 }),
@@ -234,7 +240,7 @@ export async function loadRobot(manager) {
       sensors: anchor('sensors', 72, -62, 22),
       brain: anchor('brain', -30, 40, 16),
       drivers: anchor('drivers', 78, 55, 8),
-      line: anchor('line', 90, -92, -41),
+      line: anchor('line', -90, -92, -41),
     },
     explode(k) {
       for (const g of Object.values(parts)) g.position.copy(g.userData.offset).multiplyScalar(k);
@@ -245,39 +251,66 @@ export async function loadRobot(manager) {
   };
 }
 
-const box = (w, h, d, m, x = 0, y = 0, z = 0) => {
-  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+const box = (w, h, d, m, x = 0, y = 0, z = 0, soft = 0.04) => {
+  const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(soft, h / 2.1, d / 2.1)), m);
   o.position.set(x, y, z);
   return o;
 };
 const cyl = (r, h, m, seg = 32) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m);
 
-// A plain dark opponent, not modelled on anyone's robot.
+// An opponent of dark anodised plate, not modelled on anyone's robot. Its shape
+// is the one ./match.js pushes, tips and drops.
 export function buildRival() {
   const g = new THREE.Group(),
-    dark = new THREE.MeshStandardMaterial({ color: 0x6a4038, metalness: 0.45, roughness: 0.5 }),
-    rub = new THREE.MeshStandardMaterial({ color: 0x1c1c1f, roughness: 0.7 }),
-    red = new THREE.MeshStandardMaterial({ color: 0x300505, emissive: 0xff2a14, emissiveIntensity: 1.6 });
+    M = (o) => new THREE.MeshStandardMaterial(o),
+    plate = M({ color: 0x5b1f1b, metalness: 0.75, roughness: 0.42, roughnessMap: brushed() }),
+    dark = M({ color: 0x26272b, metalness: 0.7, roughness: 0.5 }),
+    steel = M({ color: 0x8b8e94, metalness: 1, roughness: 0.68 }),
+    rub = M({ color: 0x17171a, roughness: 0.88 }),
+    red = M({ color: 0x300505, emissive: 0xff2a14, emissiveIntensity: 1.6 });
   g.add(
-    box(1.7, 0.62, 1.7, dark, 0, 0.56, -0.1),
-    box(1.3, 0.16, 1.2, rub, 0, 0.94, -0.15),
-    box(1.1, 0.04, 0.02, red, 0, 0.7, 0.76),
+    box(1.56, 0.6, 1.7, plate, 0, 0.56, -0.1, 0.07),
+    box(1.6, 0.05, 1.74, dark, 0, 0.7, -0.1, 0.02),
+    box(1.26, 0.13, 1.2, dark, 0, 0.93, -0.15, 0.05),
+    box(0.5, 0.04, 0.5, steel, 0, 1.0, -0.3, 0.015),
+    box(1.0, 0.05, 0.03, red, 0, 0.6, 0.755, 0.012),
   );
-  const b = box(2.1, 0.05, 0.7, dark, 0, 0.24, 1.0);
-  b.rotation.x = 0.62;
-  g.add(b);
+  // Vents, and a bolt at each corner of the lid.
+  for (let i = -3; i <= 3; i++) g.add(box(0.05, 0.012, 0.42, rub, i * 0.13, 1.0, 0.22, 0.005));
+  for (const x of [-0.7, 0.7])
+    for (const z of [-0.85, 0.65]) {
+      const b = cyl(0.035, 0.03, steel, 6);
+      b.position.set(x, 0.87, z);
+      g.add(b);
+    }
+  const blade = box(2.06, 0.045, 0.7, steel, 0, 0.24, 1.0, 0.012);
+  blade.rotation.x = 0.62;
+  g.add(blade);
+  for (const x of [-0.8, 0.8]) g.add(box(0.05, 0.3, 0.3, dark, x, 0.34, 0.82, 0.012));
   for (const x of [-1, 1])
     for (const z of [-0.6, 0.45]) {
-      const w = cyl(0.33, 0.3, rub, 32);
+      const w = new THREE.Group(),
+        tyre = new THREE.Mesh(new THREE.LatheGeometry(TREAD, 48), rub),
+        hub = cyl(0.2, 0.2, steel, 40),
+        nut = cyl(0.06, 0.32, dark, 6);
+      w.add(tyre, hub, nut);
+      for (let i = 0; i < 5; i++) {
+        const hole = cyl(0.04, 0.206, rub, 16),
+          a = (i / 5) * Math.PI * 2;
+        hole.position.set(Math.cos(a) * 0.125, 0, Math.sin(a) * 0.125);
+        w.add(hole);
+      }
       w.rotation.z = Math.PI / 2;
-      w.position.set(x * 1.0, 0.33, z);
-      const h = cyl(0.17, 0.31, dark, 24);
-      h.rotation.z = Math.PI / 2;
-      h.position.copy(w.position);
-      g.add(w, h);
+      w.position.set(x * 0.97, 0.33, z);
+      g.add(w);
     }
   g.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
   return g;
 }
+// The section of a tyre, 0.66 across and 0.3 wide, with rounded shoulders.
+const TREAD = [
+  [0.2, -0.13], [0.26, -0.15], [0.3, -0.145], [0.325, -0.115], [0.33, -0.06], [0.33, 0.06],
+  [0.325, 0.115], [0.3, 0.145], [0.26, 0.15], [0.2, 0.13],
+].map(([r, y]) => new THREE.Vector2(r, y)); // prettier-ignore

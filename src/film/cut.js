@@ -4,6 +4,7 @@
 // Film time (0 to END) is what everything on screen is written against. TEMPO
 // ties them together, so a scene can be given more or less running time
 // without touching its choreography. Nothing here needs a browser.
+import { TRACK, TYRE, playMatch } from './match.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -70,36 +71,67 @@ export const screenSpan = (i, n) => {
   return [a + w * i, a + w * (i + 1)];
 };
 
-// ---------- the match ----------
+// ---------- the robots ----------
 const LEG = Math.SQRT1_2;
 const START = { x: -2.5, z: 2.5 };
 export const HEADING = Math.atan2(LEG, -LEG);
-const GAP = 2.5;
 const along = (d) => ({ x: START.x + LEG * d, z: START.z - LEG * d });
+const MIDDLE = Math.hypot(START.x, START.z); // distance from the start to the centre
+const PACE = TEMPO[1][1] / TEMPO[1][0]; // seconds of running time per unit of film time, until the walk
 
+// Distance covered when speed climbs over a..b, holds, and falls over c..d.
+const travel = (t, a, b, c, d) => {
+  const up = (from, to) => (t <= from ? 0 : t >= to ? t - (from + to) / 2 : (t - from) ** 2 / (2 * (to - from)));
+  return up(a, b) - up(c, d);
+};
+
+const GO = 0.582;
+let played;
+const match = () =>
+  (played ??= playMatch({ edge: MIDDLE + RING.r, line: 0.42, high: RING.h, gap: 4.4, length: (0.702 - GO) * PACE }));
+const seconds = (p) => (p - GO) * PACE;
+/** Moments of the match in film time: hit, line, over, land, rest. */
+export const matchTime = (event) => GO + match().events[event] / PACE;
+/** Seconds since a moment of the match (negative before it). */
+export const sinceMatch = (event, p) => seconds(p) - match().events[event];
+
+// The stand that holds the robot up: just off its wheels while they run free,
+// and higher while it is taken apart.
+export const standAt = (p) =>
+  0.17 * smooth(p, 0.236, 0.25) * (1 - smooth(p, 0.5, 0.509)) + 0.72 * smooth(p, 0.325, 0.37) * (1 - smooth(p, 0.485, 0.508));
+
+// x, z and turn place it; roll is how far its wheels have turned going forward,
+// spin how far each side has turned against the other; tip is the body rocking.
 export function robotAt(p) {
-  if (p < SCENES.fight[0] || p >= 0.845) return { x: 0, z: 0, turn: Math.max(0, p - 1.5) * 9, roll: 0, spin: 0 };
-  if (p < 0.57) {
-    const k = ease(smooth(p, 0.515, 0.563));
-    return { ...START, turn: HEADING - (1 - k) * 5.2, roll: 0, spin: (1 - k) * 9 };
+  const still = { x: 0, z: 0, turn: 0, roll: 0, spin: 0, tip: 0 };
+  const turning = (turn) => ({ turn, spin: (-turn * TRACK) / TYRE });
+  // In the air, the motors spin up and are left to run down.
+  if (p < SCENES.fight[0]) return { ...still, roll: 9 * PACE * travel(p, 0.252, 0.262, 0.308, 0.322) };
+  if (p < GO) {
+    // Searching: round at a steady rate, a little past the opponent, and back.
+    const a = travel(p, 0.514, 0.52, 0.55, 0.557) / travel(1, 0.514, 0.52, 0.55, 0.557);
+    const past = 0.13 * smooth(p, 0.55, 0.557) * (1 - smooth(p, 0.558, 0.565));
+    return { ...still, ...START, ...turning(HEADING - 5.2 * (1 - a) + past) };
   }
-  const d = p < 0.605 ? clamp((p - 0.582) / 0.023, 0, 1) ** 2 * 1.9 : 1.9 + 4.6 * smooth(p, 0.6, 0.667) ** 0.85;
-  const back = p > 0.7 ? ease(smooth(p, 0.7, 0.74)) : 0; // edge recovery: reverse to the centre
-  const at = along(d);
-  return { x: at.x * (1 - back), z: at.z * (1 - back), turn: HEADING * (1 - back), roll: d * 2.9 - back * 6, spin: 0 };
+  const end = match().at(match().length).us;
+  if (p < SCENES.hall[0]) {
+    const { us } = match().at(seconds(p));
+    return { ...along(us.d), ...turning(HEADING), roll: us.roll, tip: us.tip };
+  }
+  // It backs up to the centre, turns to face the visitor, and stays there.
+  const back = (end.d - MIDDLE) * smooth(p, 0.702, 0.737);
+  return {
+    ...along(end.d - back),
+    ...turning(HEADING * (1 - smooth(p, 0.738, 0.766)) + Math.max(0, p - SCENES.finale[0]) * 9),
+    roll: end.roll - back / TYRE,
+    tip: 0,
+  };
 }
 
+// y is the height of its wheels' lowest point when level; tip is nose up.
 export function rivalAt(p) {
-  const r = robotAt(p);
-  const at = p < 0.605 ? along(1.9 + GAP) : { x: r.x + LEG * GAP, z: r.z - LEG * GAP };
-  const fall = clamp((p - 0.655) / 0.032, 0, 1);
-  return {
-    x: at.x + LEG * fall * 2.4,
-    z: at.z - LEG * fall * 2.4,
-    lift: smooth(p, 0.603, 0.63) * 0.3,
-    fall,
-    wobble: Math.sin(p * 900) * 0.025 * smooth(p, 0.6, 0.61) * (1 - smooth(p, 0.65, 0.66)),
-  };
+  const { rival, push } = match().at(Math.max(0, seconds(p)));
+  return { ...along(rival.d), y: rival.y, tip: rival.tip, yaw: rival.yaw, push, air: smooth(p, matchTime('over'), matchTime('land')) };
 }
 
 // ---------- the camera ----------
@@ -135,7 +167,7 @@ const SHOTS = [
   },
   {
     at: SCENES.wheels,
-    cam: (t) => [mix([3.3, 0.75, 2.1], [3.0, 0.7, -0.9], t), mix([1.1, 0.72, 0.7], [1.1, 0.72, -0.3], t), 30],
+    cam: (t) => [mix([3.3, 0.85, 2.1], [3.0, 0.8, -0.9], t), mix([1.1, 0.88, 0.7], [1.1, 0.88, -0.3], t), 30],
   },
   {
     at: SCENES.parts,
@@ -149,7 +181,7 @@ const SHOTS = [
     at: [0.575, 0.632],
     cam: (t) => {
       const r = robotAt(lerp(0.575, 0.632, t));
-      return [[r.x + 4.9 - t * 0.5, 1.5, r.z + 4.4 - t * 0.6], [r.x + 1.25, 1, r.z - 1.25], 38];
+      return [[r.x + 4.9 - t * 0.5, 1.45, r.z + 4.4 - t * 0.6], [r.x + 1.15, 0.95, r.z - 1.15], 38];
     },
   },
   {

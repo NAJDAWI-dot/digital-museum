@@ -2,7 +2,7 @@
 // placed where things happen in the scene, heard from the camera, inside a hall
 // that echoes. What moves is read from the cut list, so sound and picture can't
 // drift apart. Nothing is created or downloaded until a visitor turns sound on.
-import { RING, SCENES, SCREENS, VACCINE, rivalAt, robotAt, screenSpan, smooth } from './cut';
+import { RING, SCENES, SCREENS, VACCINE, matchTime, rivalAt, robotAt, screenSpan, smooth } from './cut';
 import { resolveAsset } from '../lib/assets';
 
 // Loops are stored as repeats of the same stretch; [seconds in, length].
@@ -31,6 +31,11 @@ const contact = (p) => {
   return [(a.x + b.x) / 2, 0.8, (a.z + b.z) / 2];
 };
 
+const fallen = (event) => {
+  const o = rivalAt(matchTime(event));
+  return [o.x, 0.2, o.z];
+};
+
 // [film time, what is heard]. Each plays when the film passes that moment
 // going forwards. `hit(clips, gain, where, rate, delay)`.
 const cues = (screens) => [
@@ -53,24 +58,33 @@ const cues = (screens) => [
   [0.5065, (hit) => (hit('drop', 0.5, robot(0.5), 1.5), hit('ring1', 0.35, robot(0.5), 0.9))],
   // The match: contact, the rival over the edge, its landing and bounces.
   [
-    0.605,
+    matchTime('hit'),
     (hit) => {
-      hit('crash', 1.7, contact(0.605), 0.85);
-      hit('ring2', 1.1, contact(0.605), 0.8);
-      hit('metal2', 1.2, contact(0.605), 0.7, 0.03);
-      hit('drop', 1.4, contact(0.605), 0.8);
+      const at = contact(matchTime('hit'));
+      hit('crash', 1.7, at, 0.85);
+      hit('ring2', 1.1, at, 0.8);
+      hit('metal2', 1.2, at, 0.7, 0.03);
+      hit('drop', 1.4, at, 0.8);
     },
   ],
-  [0.657, (hit) => hit('metal3', 0.7, contact(0.657), 0.65)],
+  [matchTime('over'), (hit) => hit('metal3', 0.7, contact(matchTime('over')), 0.65)],
   [
-    0.6845,
+    matchTime('land'),
     (hit) => {
-      const at = [5.2, 0.2, -5.2];
+      const at = fallen('land');
       hit('drop', 2, at, 0.7);
       hit('crash', 1.5, at, 0.72);
-      hit('metal1', 1, at, 0.8, 0.14);
-      hit('ring1', 0.7, at, 0.75, 0.27);
-      hit('metal3', 0.45, at, 0.95, 0.36);
+      hit('metal1', 0.8, at, 0.8, 0.12);
+    },
+  ],
+  [
+    matchTime('rest'),
+    (hit) => {
+      const at = fallen('rest');
+      hit('drop', 1.6, at, 0.8);
+      hit('metal1', 1, at, 0.8);
+      hit('ring1', 0.7, at, 0.75, 0.06);
+      hit('metal3', 0.4, at, 0.95, 0.2);
     },
   ],
   // The hall comes on rib by rib, away from the camera.
@@ -326,7 +340,7 @@ export function createSound(screens = SCREENS.length, { makeContext = () => new 
     // Six geared motors: pitch follows the wheels, and pushing the rival drags
     // the pitch down and opens the sound up.
     const speed = clamp(whir / 9, 0, 1.5),
-      push = smooth(p, 0.604, 0.609) * (1 - smooth(p, 0.662, 0.672)),
+      push = smooth(p, matchTime('hit') - 0.001, matchTime('hit') + 0.004) * (1 - smooth(p, matchTime('over'), matchTime('land'))),
       run = smooth(speed, 0.01, 0.16),
       at = robot(p);
     [beds.left, beds.right].forEach((v, i) => {
@@ -341,20 +355,20 @@ export function createSound(screens = SCREENS.length, { makeContext = () => new 
       glide(beds.gears.gain.gain, run * (0.07 + push * 0.16), 0.06);
       place(beds.gears.spot, at);
     }
-    // The rival answers with its own motors until it lands on its back.
+    // The rival answers with its own motors until it is out.
     if (beds.rival) {
-      const fights = smooth(p, 0.585, 0.605) * (1 - smooth(p, 0.684, 0.692)),
+      const fights = smooth(p, 0.585, 0.605) * (1 - smooth(p, matchTime('rest') - 0.006, matchTime('rest'))),
         o = rivalAt(p);
       glide(beds.rival.gain.gain, fights * 0.18, 0.06);
-      glide(beds.rival.src.playbackRate, 0.66 + o.fall * 0.7, 0.06); // wheels run free in the air
+      glide(beds.rival.src.playbackRate, 0.66 + o.air * 0.7, 0.06); // wheels run free in the air
       if (fights) place(beds.rival.spot, [o.x, 0.6, o.z]);
     }
     glide(beds.skid.gain, clamp(skid / 9, 0, 1) * 0.1, 0.05);
     const near = smooth(p, 0.84, 0.88) * (1 - smooth(p, 0.93, 0.965));
     glide(beds.fan.gain, near * 0.07, 0.2);
     if (beds.cooler) glide(beds.cooler.gain.gain, near * 0.05, 0.2);
-    // The turntable under the robot: at the end, and while it hangs apart.
-    if (beds.table) glide(beds.table.gain.gain, calm ? 0 : smooth(p, 1.5, 1.52) * 0.09 + apart * 0.03, 0.3);
+    // The stand under the robot, holding it up while it hangs apart.
+    if (beds.table) glide(beds.table.gain.gain, calm ? 0 : apart * 0.05, 0.3);
 
     if (on) {
       for (const [when, play] of script) if (last < when && p >= when) play(hit);
