@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { resolveAsset } from '../lib/assets';
+import Stage3D from '../stage/Stage3D';
 import './Frame.css';
 
 // A picture hung on the night wall: dark mat, thin gold fillet, a soft wall
@@ -7,12 +8,21 @@ import './Frame.css';
 // is a button (opening the gallery wall, an exhibit room…) and carries the
 // torch cursor's label. Without a src, `background` fills the window (an
 // exhibit with no cover yet). Children sit over the picture (badges).
+//
+// The picture arrives under gold leaf that turns over into the photo, ripples
+// like water under the pointer and billows when the page scrolls fast. All of
+// that is drawn over the <img>, which is what remains once things are calm.
+// Without 3D the leaf is a drawn shutter; with reduced motion there is none.
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function Frame({
   src, alt = '', ratio = '4 / 3', caption, onOpen, label,
   loading = 'lazy', className = '', background, children,
 }) {
   // Under a mouse, the frame turns towards the pointer like a thing with depth.
   const ref = useRef(null);
+  const imgRef = useRef(null);
+  const [alive] = useState(() => (calm() ? null : { born: loading === 'eager' ? performance.now() : -Infinity }));
   const lean = (e) => {
     if (e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -24,7 +34,18 @@ export default function Frame({
 
   const picture = (
     <span className="frame-window" style={{ aspectRatio: ratio, background: src ? undefined : background }}>
-      {src && <img className="frame-img" src={resolveAsset(src)} alt={alt} loading={loading} decoding="async" />}
+      {src && <img ref={imgRef} className="frame-img" src={resolveAsset(src)} alt={alt} loading={loading} decoding="async" />}
+      {src && alive && (
+        <Stage3D
+          name="picture"
+          data={alive}
+          live={imgRef}
+          surface=".frame"
+          now
+          className="frame-live"
+          fallback={<span className="frame-leaf" aria-hidden="true" />}
+        />
+      )}
       {children}
     </span>
   );

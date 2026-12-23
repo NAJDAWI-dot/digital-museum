@@ -505,3 +505,4 @@ export async function monogram(kit) {
 }
 
 export { tower } from './tower';
+export { picture, swirl } from './pictures';

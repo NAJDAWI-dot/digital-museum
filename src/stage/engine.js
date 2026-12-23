@@ -77,7 +77,13 @@ function createEngine() {
       );
     return pictures.get(key);
   }
-  const kit = { lite, calm, robot, vaccine, picture };
+  // Large prints are only worth keeping while someone is looking at them.
+  function forget(src, most) {
+    const key = `${src}@${most}`;
+    pictures.get(key)?.then((t) => t.dispose(), () => {});
+    pictures.delete(key);
+  }
+  const kit = { lite, calm, robot, vaccine, picture, forget };
 
   // ---------- drawing ----------
   const ray = new THREE.Raycaster();
@@ -93,6 +99,8 @@ function createEngine() {
   function draw(v, dt, now) {
     const r = v.canvas.getBoundingClientRect();
     if (!r.width || r.bottom < -40 || r.top > innerHeight + 40) return;
+    // Photographs only need drawing while something is happening to them.
+    if (v.scene.rest?.(r, v.pointer, now)) return;
     // The backdrop is soft and dim, so it can be drawn coarser, and less often
     // while the page stands still.
     if (v.on.backdrop) {
@@ -102,8 +110,9 @@ function createEngine() {
       Object.assign(v, { scrolled: scrollY, drawn: now });
     }
     const fine = sharp * (v.on.backdrop ? 0.62 : 1),
-      w = Math.max(2, Math.round(r.width * fine)),
-      h = Math.max(2, Math.round(r.height * fine));
+      // A frame that leans changes its outline but not its size.
+      w = Math.max(2, Math.round((v.on.surface ? v.canvas.offsetWidth : r.width) * fine)),
+      h = Math.max(2, Math.round((v.on.surface ? v.canvas.offsetHeight : r.height) * fine));
     if (v.canvas.width !== w || v.canvas.height !== h) Object.assign(v.canvas, { width: w, height: h });
     if (buffer.width < w || buffer.height < h) renderer.setSize(Math.max(buffer.width, w), Math.max(buffer.height, h), false);
 
@@ -125,7 +134,7 @@ function createEngine() {
 
     const { scene, camera } = v.scene;
     camera.aspect = s.aspect;
-    v.scene.pose(s);
+    v.scene.pose(s, v.pointer);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     renderer.toneMappingExposure = v.scene.exposure ?? 1.05;
@@ -151,9 +160,13 @@ function createEngine() {
     v.on.fail?.();
   };
 
-  // The museum is out of sight behind the film or an open exhibit.
-  const covered = () => document.hidden || document.querySelector('.site-wrapper[inert], .exhibit-room');
-  let hidden = false;
+  // What the visitor can see: the photo viewer covers an open exhibit, which
+  // covers the museum, and the film covers everything.
+  const front = () =>
+    document.hidden || document.querySelector('.site-wrapper[inert]')
+      ? null
+      : (document.querySelector('.gallery-wall') ?? document.querySelector('.exhibit-room') ?? document);
+  let seen = null;
   function frame(ms) {
     raf = 0;
     const live = [...views].filter((v) => v.near && v.scene && !v.failed);
@@ -161,8 +174,8 @@ function createEngine() {
     raf = requestAnimationFrame(frame);
     const gap = (ms - last) / 1000;
     last = ms;
-    if (frames++ % 12 === 0) hidden = covered();
-    if (hidden) return;
+    if (frames++ % 4 === 0) seen = front();
+    if (!seen) return;
     if (frames > 30 && gap > 0.034 && gap < 0.5) {
       if (++slow > 40) {
         slow = 0;
@@ -173,6 +186,7 @@ function createEngine() {
     } else slow = Math.max(0, slow - 1);
     const dt = clamp(gap || 0.016, 0.001, 0.1);
     for (const v of live) {
+      if (!seen.contains(v.canvas)) continue;
       try {
         draw(v, dt, ms / 1000);
       } catch (error) {
@@ -202,10 +216,12 @@ function createEngine() {
   function build(v) {
     if (v.asked) return;
     v.asked = true;
-    queue = queue.then(async () => {
+    // The photo viewer was asked for just now: it doesn't wait in line.
+    const turn = v.on.now ? Promise.resolve() : queue;
+    const built = turn.then(async () => {
       if (!views.has(v)) return;
       try {
-        const scene = await v.make(kit);
+        const scene = await v.make({ ...kit, hung: v.hung });
         scene.scene.environment ??= environment;
         renderer.compile(scene.scene, scene.camera);
         v.scene = scene;
@@ -216,6 +232,7 @@ function createEngine() {
         v.on.fail?.();
       }
     });
+    if (!v.on.now) queue = built;
   }
   const watch = new IntersectionObserver(
     (entries) => {
@@ -232,9 +249,12 @@ function createEngine() {
 
   /**
    * Puts an exhibit on a canvas.
-   * @param make  async (kit) => { scene, camera, pose(state), targets?, exposure? }
+   * @param make  async (kit) => { scene, camera, pose(state, pointer), targets?, exposure?,
+   *                rest?(rect, pointer, now): true when there is nothing to draw, dispose?() }
    * @param on    { ready, fail, pick(id), drag: may be turned by hand,
-   *                backdrop: fills the window behind the page }
+   *                backdrop: fills the window behind the page,
+   *                surface: selector of the element around the canvas that feels
+   *                the pointer for it, now: build at once }
    * @returns     { state, remove }
    */
   function add(canvas, make, on = {}) {
@@ -242,6 +262,7 @@ function createEngine() {
       canvas,
       make,
       on,
+      hung: performance.now(),
       paint: canvas.getContext('2d'),
       state: { px: 0, py: 0, turn: 0, seen: 0, held: false },
       pointer: { x: 0, y: 0, inside: false, moved: false },
@@ -253,13 +274,15 @@ function createEngine() {
     watch.observe(canvas);
     const off = new AbortController();
     // Nothing can touch the backdrop, but it still leans with the pointer.
-    const listen = (type, fn) => (on.backdrop ? window : canvas).addEventListener(type, fn, { signal: off.signal, passive: true });
+    const skin = on.backdrop ? window : on.surface ? canvas.closest(on.surface) : canvas;
+    const listen = (type, fn) => skin.addEventListener(type, fn, { signal: off.signal, passive: true });
     const handle = {
       state: v.state,
       remove() {
         off.abort();
         watch.unobserve(canvas);
         views.delete(v);
+        v.scene?.dispose?.();
         v.scene?.scene.traverse((o) => {
           if (o.isMesh && !o.userData.shared) o.geometry.dispose();
         });
@@ -286,6 +309,13 @@ function createEngine() {
     });
     if (on.backdrop) return handle;
     listen('pointerleave', () => (v.pointer.inside = false));
+    if (on.surface) {
+      listen('pointerdown', (e) => {
+        aim(e);
+        Object.assign(v.pointer, { inside: true, moved: true });
+      });
+      return handle;
+    }
     listen('pointerdown', (e) => {
       if (e.button) return;
       aim(e);

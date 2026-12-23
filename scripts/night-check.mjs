@@ -1,6 +1,6 @@
 // Behaviour checks for the museum: the night gallery, exhibit rooms, the
 // opening film (film-*), the 3D in the museum itself (stage-*), the tower
-// behind the page (tower-*) and the lift between rooms (lift*).
+// behind the page (tower-*), the lift between rooms (lift*) and the living photos (pictures-*).
 //
 //   npm run build && npx vite preview --port 4173 --strictPort &
 //   node scripts/night-check.mjs smoke nightwall …   (no names = every check)
@@ -528,6 +528,103 @@ const CHECKS = {
     ctx.expect(!await page.locator('.lift-stop[href="#gallery"]').isVisible(), 'Escape does not close the list');
     await noOverflow(ctx, page);
   },
+
+  // Photos arrive under gold leaf and end as the plain, sharp <img>.
+  async 'pictures-leaf'(ctx) {
+    const page = await ctx.open('en', { stage: true, prepare: noteCovered });
+    await page.waitForTimeout(1500);
+    await centre(page, '#gallery .pcard .frame');
+    await leafTurns(ctx, page, '#gallery .pcard .frame');
+    await page.evaluate(() => { location.hash = 'exhibit-p1797112800000'; });
+    await page.locator('.exhibit-room').waitFor();
+    await leafTurns(ctx, page, '.room-cover');
+  },
+
+  async 'pictures-ripple'(ctx) {
+    const page = await ctx.open('en', { stage: true, prepare: noteCovered });
+    await page.waitForTimeout(1500);
+    const sel = '#gallery .pcard .frame';
+    await centre(page, sel);
+    await leafTurns(ctx, page, sel);
+    const box = await page.locator(sel).first().boundingBox();
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.move(box.x + box.width * (0.2 + i * 0.1), box.y + box.height * 0.5);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForFunction(q => document.querySelector(q).classList.contains('is-live'), sel, { timeout: 3000 })
+      .catch(() => ctx.expect(false, 'the picture does not answer the pointer'));
+    await page.waitForFunction(q => !document.querySelector(q).classList.contains('is-live'), sel, { timeout: 15_000 })
+      .catch(() => ctx.expect(false, 'the picture never settles'));
+  },
+
+  async 'pictures-viewer'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await page.waitForTimeout(1200);
+    await centre(page, '.vol-wall .frame');
+    await page.waitForTimeout(800);
+    await page.locator('.vol-wall .frame-open').first().click();
+    await page.locator('.gallery-wall-stage.is-ready').waitFor({ timeout: 12_000 });
+    const look = () => page.evaluate(() => {
+      const small = document.createElement('canvas');
+      small.width = 24; small.height = 16;
+      const g = small.getContext('2d');
+      g.drawImage(document.querySelector('.gallery-wall-stage'), 0, 0, 24, 16);
+      return [...g.getImageData(0, 0, 24, 16).data].filter((_, i) => i % 4 !== 3);
+    });
+    const far = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+    // Waits until two looks half a second apart agree: the tiles have landed.
+    const settled = async () => {
+      let was = await look();
+      for (let i = 0; i < 24; i++) {
+        await page.waitForTimeout(500);
+        const is = await look();
+        if (far(was, is) < 0.6) return is;
+        was = is;
+      }
+      ctx.expect(false, 'the tiles never settle');
+    };
+    await page.waitForTimeout(1500);
+    const one = await settled();
+    // A drag to the left brings the next photo.
+    await page.mouse.move(600, 280);
+    await page.mouse.down();
+    await page.mouse.move(420, 280, { steps: 5 });
+    await page.mouse.up();
+    ctx.expect(/^2 /.test(await page.locator('.gallery-wall-count').textContent()), 'dragging does not turn to the next photo');
+    await page.waitForTimeout(1500);
+    const two = await settled();
+    ctx.expect(far(one, two) > 5, `the second photo looks like the first (${far(one, two).toFixed(1)})`);
+    ctx.expect(await page.locator('.gallery-wall-photo.is-current img').getAttribute('alt'), 'the photo lost its description');
+    await page.keyboard.press('Escape');
+    await page.locator('.gallery-wall').waitFor({ state: 'detached', timeout: 5000 });
+  },
+
+  // Without a graphics card a drawn shutter opens over the photo instead; with
+  // reduced motion, or a photo 3D may not touch, the photo is simply there.
+  async 'pictures-plain'(ctx) {
+    const page = await ctx.open('en');
+    ctx.expect(await page.locator('canvas.frame-live').count() === 0, 'living pictures without a graphics card');
+    const cut = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#gallery .pcard .frame-leaf')).getPropertyValue('--cut')));
+    ctx.expect(await cut() < 1, 'the shutter is open before the picture arrives');
+    await centre(page, '#gallery .pcard .frame');
+    await page.waitForTimeout(400);
+    ctx.expect(await cut() > 12, `the shutter does not open (${await cut()})`);
+
+    const calm = await ctx.open('en', { stage: true, reduced: true });
+    ctx.expect(await calm.locator('.frame-live, .frame-leaf').count() === 0, 'reduced motion still gets effects on photos');
+
+    const other = await ctx.open('en', { stage: true, prepare: c => c.route(/photos\.test/, r => r.fulfill({
+      status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="teal"/></svg>',
+    })) });
+    const sel = '#gallery .pcard .frame';
+    await other.evaluate(q => { const img = document.querySelector(`${q} img`); img.loading = 'eager'; img.src = 'http://photos.test/a.svg'; }, sel);
+    await other.waitForTimeout(1500);
+    await centre(other, sel);
+    await other.waitForFunction(q => {
+      const f = document.querySelector(q);
+      return !f.matches('.is-live, .is-covered') && !f.querySelector('canvas');
+    }, sel, { timeout: 15_000 }).catch(() => ctx.expect(false, 'a photo from another site is stuck under its leaf'));
+  },
 };
 
 // Scrolls to a 3D exhibit and waits until its canvas holds a picture.
@@ -567,6 +664,23 @@ async function seek(page, moment) {
 }
 
 const roomTitle = async page => ((await page.locator('#exhibit-room-title').textContent({ timeout: 2000 }).catch(() => null)) || '').trim();
+
+// Notes every frame that was under gold leaf at some moment.
+const noteCovered = context => context.addInitScript(() => {
+  new MutationObserver(list => {
+    for (const { target } of list) if (target.classList?.contains('is-covered')) target.dataset.wasCovered = '1';
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+});
+
+async function leafTurns(ctx, page, sel) {
+  await page.waitForFunction(q => {
+    const f = document.querySelector(q);
+    return f.dataset.wasCovered && !f.matches('.is-live, .is-covered');
+  }, sel, { timeout: 20_000 }).catch(() => {});
+  const f = await page.evaluate(q => { const el = document.querySelector(q); return { was: el.dataset.wasCovered, now: el.className }; }, sel);
+  ctx.expect(f.was, `${sel} never wore gold leaf`);
+  ctx.expect(!/is-live|is-covered/.test(f.now), `${sel} never came out from under its leaf`);
+}
 
 async function wallCheck(ctx, lang, forwardKey) {
   const page = await ctx.open(lang);

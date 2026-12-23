@@ -15,7 +15,7 @@ async function loadScenes() {
  * `data` is read when the scene is built, so change `key` to rebuild; `live`
  * is a ref whose current value the scene can read every frame.
  */
-export default function Stage3D({ name, data, live, label, drag = false, backdrop = false, onPick, className = '', fallback = null }) {
+export default function Stage3D({ name, data, live, label, drag = false, backdrop = false, surface, now = false, onPick, className = '', fallback = null }) {
   const canvasRef = useRef(null);
   const [state, setState] = useState(() => (has3D() ? 'waiting' : 'none'));
   const pickRef = useRef(onPick);
@@ -31,13 +31,15 @@ export default function Stage3D({ name, data, live, label, drag = false, backdro
       view = engine().add(canvasRef.current, (kit) => scenes[name](kit, dataRef.current, live), {
         drag,
         backdrop,
+        surface,
+        now,
         pick: pickRef.current && ((id) => pickRef.current?.(id)),
         ready: () => setState('ready'),
         fail: () => setState('none'),
       });
     }).catch(() => { if (!gone) setState('none'); });
     return () => { gone = true; view?.remove(); };
-  }, [name, drag, backdrop, live, wanted]);
+  }, [name, drag, backdrop, surface, now, live, wanted]);
 
   if (!wanted) return fallback;
   return (

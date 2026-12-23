@@ -22,6 +22,11 @@ trackpad a faint torch follows the pointer.
   the page's background sinks through it as you scroll. It brightens while you
   move and dims when you stop to read. A **lift** at the side (a dial on phones)
   shows the room you are in and rides to any other.
+- **Living photos** (`src/stage/pictures.js`): every photo arrives under gold
+  leaf that turns over into the picture, ripples like water under the pointer
+  and billows when the page scrolls fast. In the photo viewer it breaks into
+  golden tiles that settle as the next one. The plain photo is always there
+  underneath, and is all that visitors with reduced motion see.
 - **3D throughout** (`src/stage/`): the robot on a plinth you can turn, vaulted
   doorways between rooms, a showroom of every exhibit, the toolkit as objects,
   a robot that drives down the timeline, a ring of event photos, and the
