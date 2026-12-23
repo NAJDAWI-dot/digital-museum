@@ -104,3 +104,12 @@
 @media (prefers-reduced-motion: reduce) {
   .gallery-wall-photo { transition: none; }
 }
+
+/* The photo in 3D fills the room, behind the title and the buttons. */
+.gallery-wall-stage { position: absolute; inset: 0; transition: opacity 0.3s ease; }
+.gallery-wall-top, .gallery-wall-foot { position: relative; z-index: 1; }
+.gallery-wall-stage ~ .gallery-wall-foot { text-shadow: 0 1px 10px #080808, 0 0 24px #080808; }
+.gallery-wall-stage.is-ready ~ .gallery-wall-track .gallery-wall-photo { opacity: 0; transition: none; }
+/* If the tiles take long to arrive, the plain photo steps in. */
+.gallery-wall-stage:not(.is-ready) ~ .gallery-wall-track .is-current { animation: wall-wait 0.4s 1.8s both; }
+@keyframes wall-wait { from { opacity: 0; } }

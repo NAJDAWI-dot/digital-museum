@@ -1,4 +1,6 @@
-// Behaviour checks for the "gallery at night" redesign.
+// Behaviour checks for the museum: the night gallery, exhibit rooms, the
+// opening film (film-*), the 3D in the museum itself (stage-*), the tower
+// behind the page (tower-*), the lift between rooms (lift*) and the living photos (pictures-*).
 //
 //   npm run build && npx vite preview --port 4173 --strictPort &
 //   node scripts/night-check.mjs smoke nightwall …   (no names = every check)
@@ -26,9 +28,10 @@ function makeCtx(browser, errors) {
   const ctx = {
     page: null,
     expect(cond, message) { if (!cond) throw new CheckFailed(message); },
-    async open(lang = 'en', { mobile = false, reduced = false, hash = '' } = {}) {
+    async open(lang = 'en', { mobile = false, reduced = false, hash = '', film = false, stage = false, prepare } = {}) {
       const context = await browser.newContext({
-        viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+        // The film is drawn in software here, so its checks use a smaller window.
+        viewport: mobile ? { width: 390, height: 844 } : film || stage ? { width: 960, height: 600 } : { width: 1440, height: 900 },
         hasTouch: mobile,
         isMobile: mobile,
         reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -37,7 +40,16 @@ function makeCtx(browser, errors) {
       await context.addInitScript(l => { try { localStorage.setItem('museum_lang', l); } catch { /* ignore */ } }, lang);
       await context.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(REPOS) }));
       await context.route(/counterapi|goatcounter|supabase\.co|challenges\.cloudflare/, r => r.abort());
+      // Every other check starts in the museum itself. Film checks pretend this
+      // machine has a graphics card, because the film stays shut without one.
+      if (film || stage) await context.addInitScript(() => {
+        const get = WebGL2RenderingContext.prototype.getParameter;
+        WebGL2RenderingContext.prototype.getParameter = function (name) { return name === 0x9246 ? 'Some graphics card' : get.call(this, name); };
+      });
+      if (!film) await context.addInitScript(() => { try { sessionStorage.setItem('museum_film_seen', '1'); } catch { /* ignore */ } });
+      if (prepare) await prepare(context);
       const page = await context.newPage();
+      page.setDefaultTimeout(10_000);
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(BASE + hash, { waitUntil: 'load' });
       await page.waitForSelector('.preloader', { state: 'detached', timeout: 15_000 }).catch(() => {});
@@ -233,9 +245,442 @@ const CHECKS = {
     const title = await roomTitle(page);
     ctx.expect(title.includes(nextTitle), `ArrowLeft in Arabic went to "${title}", wanted "${nextTitle}"`);
   },
+
+  async 'film-cut'(ctx) {
+    const { toFilm, toScroll, END, SCENES } = await import('../src/film/cut.js');
+    ctx.expect(toFilm(0) === 0 && Math.abs(toFilm(1) - END) < 1e-9, 'the film does not span the whole scroll');
+    for (let q = 0; q <= 1; q += 0.01) ctx.expect(Math.abs(toScroll(toFilm(q)) - q) < 1e-9, `scroll ${q} does not map back to itself`);
+    const spans = Object.values(SCENES);
+    spans.forEach(([a, b], i) => ctx.expect(b > a && a === (i ? spans[i - 1][1] : 0), `scene ${i} leaves a gap or overlaps`));
+  },
+
+  // A first visit opens on the film; Skip lands in the museum, once per tab.
+  async 'film-opens'(ctx) {
+    const page = await openFilm(ctx, 'en');
+    ctx.expect(await page.evaluate(() => document.querySelector('.site-wrapper').inert), 'the museum behind the film can still be tabbed to');
+    ctx.expect(await page.locator('.film-play').textContent() === 'Pause', 'the film did not start by itself');
+    const at = () => page.locator('.film-seek').inputValue().then(Number);
+    const a = await at();
+    await page.waitForTimeout(2500);
+    ctx.expect(await at() > a, `the film did not move on (${a} then ${await at()})`);
+    await page.locator('.film-skip').click();
+    await page.locator('.film').waitFor({ state: 'detached', timeout: 5000 });
+    await page.locator('.hero--revealed').waitFor({ timeout: 2000 });
+    ctx.expect(!await page.evaluate(() => document.querySelector('.site-wrapper').inert), 'the museum stayed inert after Skip');
+    await page.evaluate(() => window.__lenis.scrollTo(900, { immediate: true }));
+    ctx.expect(await page.evaluate(() => scrollY) > 800, 'the museum does not scroll after Skip');
+    await page.reload();
+    await page.waitForSelector('.preloader', { state: 'detached', timeout: 15_000 });
+    ctx.expect(await page.locator('.film').count() === 0, 'the film came back after a reload');
+  },
+
+  async 'film-takeover'(ctx) {
+    const page = await openFilm(ctx, 'en');
+    await page.mouse.move(700, 400);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(800);
+    ctx.expect(await page.locator('.film-play').textContent() === 'Play', 'scrolling did not pause the film');
+    ctx.expect(await page.evaluate(() => scrollY) === 0, 'the museum scrolled behind the film');
+    await page.keyboard.press('Escape');
+    await page.locator('.film').waitFor({ state: 'detached', timeout: 5000 });
+  },
+
+  async 'film-end'(ctx) {
+    const page = await openFilm(ctx, 'en');
+    await seek(page, 1);
+    const end = page.locator('.film-end');
+    ctx.expect(Number(await end.evaluate(e => getComputedStyle(e).opacity)) > 0.95, 'the closing card is not showing at the end');
+    ctx.expect(await end.locator('a[href^="mailto:"]').count() === 1, 'no email link on the closing card');
+    const names = INITIAL_PROJECTS.flatMap(p => (p.collaborators || []).map(c => c.name.trim()));
+    const credits = await page.locator('.film-credits').textContent();
+    for (const n of names) ctx.expect(credits.includes(n), `${n} is missing from the credits`);
+    await page.locator('.film-enter').click();
+    await page.locator('.film').waitFor({ state: 'detached', timeout: 5000 });
+  },
+
+  async 'film-exhibit'(ctx) {
+    const { SCENES } = await import('../src/film/cut.js');
+    const page = await openFilm(ctx, 'en');
+    const web = INITIAL_PROJECTS.find(p => p.category === 'Web Application');
+    const [a, b] = SCENES.screens;
+    await seek(page, a + (b - a) * 0.17);
+    await page.locator('.film-say', { hasText: web.title.split(' - ')[0] }).locator('.film-open').click({ timeout: 5000 });
+    await page.locator('.exhibit-room').waitFor({ timeout: 5000 });
+    ctx.expect((await roomTitle(page)).includes(web.title), 'the film opened a different exhibit');
+    await page.locator('.film').waitFor({ state: 'detached', timeout: 5000 });
+    ctx.expect(await page.evaluate(() => document.querySelector('.exhibit-room').contains(document.activeElement)), 'the keyboard is not in the exhibit');
+  },
+
+  async 'film-replay'(ctx) {
+    const page = await ctx.open('en');
+    ctx.expect(await page.locator('.film').count() === 0, 'the film opened for a returning visitor');
+    await page.locator('.hero-film').click();
+    await page.locator('.film--ready').waitFor({ timeout: 25_000 });
+    await page.keyboard.press('Escape');
+    await page.locator('.film').waitFor({ state: 'detached', timeout: 5000 });
+    const back = await page.waitForFunction(() => document.activeElement?.classList.contains('hero-film'), null, { timeout: 3000 }).catch(() => null);
+    ctx.expect(back, 'focus did not return to the button');
+  },
+
+  // Nobody is sent to the film who should not be.
+  async 'film-stays-shut'(ctx) {
+    const cases = {
+      'reduced motion': { film: true, reduced: true },
+      'an exhibit link': { film: true, hash: '#exhibit-p1797112800000' },
+      'data saver': { film: true, prepare: c => c.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } })) },
+      'no graphics card': { prepare: c => c.addInitScript(() => sessionStorage.removeItem('museum_film_seen')) },
+    };
+    for (const [name, options] of Object.entries(cases)) {
+      const page = await ctx.open('en', options);
+      ctx.expect(await page.locator('.film').count() === 0, `the film opened with ${name}`);
+      ctx.expect(await page.locator('.hero--revealed').count() === 1, `the museum is not showing with ${name}`);
+      await ctx.close();
+    }
+  },
+
+  async 'film-broken'(ctx) {
+    const page = await ctx.open('en', { film: true, prepare: c => c.route(/\.glb$/, r => r.fulfill({ status: 404, body: '' })) });
+    await page.locator('.film').waitFor({ state: 'detached', timeout: 15_000 });
+    ctx.expect(await page.locator('.hero--revealed').count() === 1, 'the museum did not open when the film failed to load');
+  },
+
+  async 'film-rtl'(ctx) {
+    const page = await openFilm(ctx, 'ar', { mobile: true });
+    ctx.expect((await page.locator('.film-title').textContent()).includes('هاشم'), 'the Arabic title is missing');
+    ctx.expect((await page.locator('.film-skip').textContent()).trim() === 'تخطَّ', 'Skip is not in Arabic');
+    const wide = await page.evaluate(() => document.querySelector('.film').scrollWidth - innerWidth);
+    ctx.expect(wide <= 0, `the film is ${wide}px too wide on a phone`);
+  },
+
+  // Silent, and nothing downloaded, until the visitor asks for sound.
+  async 'film-sound'(ctx) {
+    const clips = [];
+    const page = await openFilm(ctx, 'en', { prepare: c => {
+      c.on('response', r => { if (/film\/sound\/.*\.mp3/.test(r.url())) clips.push(r.status()); });
+      return c.addInitScript(() => {
+        const Real = window.AudioContext;
+        window.AudioContext = class extends Real { constructor(...a) { super(...a); window.__audio = this; } };
+      });
+    } });
+    ctx.expect(clips.length === 0 && !await page.evaluate(() => window.__audio), 'sound was loaded before anyone asked for it');
+    await page.locator('.film-sound').click();
+    await page.waitForFunction(() => window.__audio?.state === 'running');
+    await page.waitForTimeout(2500);
+    ctx.expect(clips.length >= 20 && clips.every(c => c < 400), `the recordings did not all load (${clips.join()})`);
+    await seek(page, 0.6);
+    await page.locator('.film-skip').click();
+    await page.waitForFunction(() => window.__audio.state === 'closed');
+  },
+
+  async 'film-calm'(ctx) {
+    const page = await ctx.open('en', { reduced: true });
+    await page.locator('.hero-film').click();
+    await page.locator('.film--ready').waitFor({ timeout: 25_000 });
+    ctx.expect(await page.locator('.film-play').count() === 0, 'a reduced-motion visitor is offered autoplay');
+    ctx.expect(Number(await page.locator('.film-seek').inputValue()) === 0, 'the film moved by itself');
+  },
+
+  // Every 3D exhibit draws something, and none of them widens the page.
+  async 'stage-draws'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    for (const sel of ['.hero-stage', '.room-door', '.showroom-stage']) await drawn(ctx, page, sel);
+    ctx.expect(await page.locator('.hero-portrait-frame').count() === 0, 'the monogram is still there next to the robot');
+    await noOverflow(ctx, page);
+  },
+
+  async 'stage-draws-more'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    for (const sel of ['.toolkit-bench', '.timeline-driver', '.vol-ring', '.contact-visual']) await drawn(ctx, page, sel);
+  },
+
+  // Step along the showroom, then walk into the exhibit in front.
+  async 'stage-showroom'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await drawn(ctx, page, '.showroom-stage');
+    const title = page.locator('.showroom-title');
+    const first = await title.textContent();
+    await page.locator('.showroom-step').last().click();
+    ctx.expect(await title.textContent() !== first, 'the next button did not move the showroom');
+    await page.locator('.showroom-step').first().click();
+    ctx.expect(await title.textContent() === first, 'the previous button did not move back');
+    const box = await page.locator('.showroom-stage canvas').boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.7, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.2, y, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(4000); // let it come to rest; drawing is slow here
+    const now = await title.textContent();
+    ctx.expect(now !== first, 'dragging did not move the showroom');
+    await page.mouse.click(box.x + box.width / 2, y);
+    await page.locator('.exhibit-room').waitFor({ timeout: 5000 });
+    ctx.expect((await page.locator('.exhibit-room').textContent()).includes(now), `clicking the middle exhibit did not open ${now}`);
+  },
+
+  // A photo in the ring opens the gallery wall.
+  async 'stage-ring'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await drawn(ctx, page, '.vol-ring');
+    const box = await page.locator('.vol-ring').boundingBox();
+    for (const x of [0.5, 0.42, 0.58, 0.35, 0.65]) {
+      await page.mouse.click(box.x + box.width * x, box.y + box.height * 0.5);
+      await page.waitForTimeout(400);
+      if (await page.locator('.gallery-wall').count()) return;
+    }
+    ctx.expect(false, 'no photo in the ring could be opened');
+  },
+
+  // Without a graphics card, or with data saver on, the museum has no canvases.
+  async 'stage-without'(ctx) {
+    const plain = await ctx.open('en');
+    ctx.expect(await plain.locator('.stage3d, .showroom, .room-door').count() === 0, '3D was offered without a graphics card');
+    ctx.expect(await plain.locator('.hero-portrait-frame').count() === 1, 'the monogram is missing');
+    ctx.expect(await plain.locator('.room-rule').count() === 3, 'the room rules are missing');
+    const saver = await ctx.open('en', { stage: true, prepare: c => c.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } })) });
+    ctx.expect(await saver.locator('.stage3d').count() === 0, '3D was offered to a visitor saving data');
+  },
+
+  // If the robot can't be downloaded, the rest of the museum still works.
+  async 'stage-broken'(ctx) {
+    const page = await ctx.open('en', { stage: true, prepare: c => c.route(/\.glb/, r => r.abort()) });
+    await page.locator('.hero-stage canvas').waitFor({ state: 'detached', timeout: 20_000 });
+    await drawn(ctx, page, '.contact-visual');
+  },
+
+  // Reduced motion: the exhibits are there, and hold still.
+  async 'stage-calm'(ctx) {
+    const page = await ctx.open('en', { stage: true, reduced: true });
+    await drawn(ctx, page, '.contact-visual');
+    const look = () => page.evaluate(() => document.querySelector('.contact-visual canvas').toDataURL());
+    const a = await look();
+    await page.waitForTimeout(1200);
+    ctx.expect(await look() === a, 'the initials moved for a reduced-motion visitor');
+  },
+
+  async 'stage-phone'(ctx) {
+    const page = await ctx.open('ar', { stage: true, mobile: true });
+    for (const sel of ['.hero-stage', '.showroom-stage', '.toolkit-bench']) await drawn(ctx, page, sel);
+    await noOverflow(ctx, page);
+    ctx.expect((await page.locator('.showroom-open').textContent()).trim() === 'افتح هذا المعروض', 'the showroom is not in Arabic');
+  },
+
+  // The wall behind the page moves with the scroll, with 3D and without.
+  async 'tower-moves'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await page.locator('.night-tower.is-ready').waitFor({ timeout: 25_000 });
+    await page.waitForTimeout(500);
+    // Average brightness over a coarse grid, enough to tell two views apart.
+    const look = () => page.evaluate(() => {
+      const small = document.createElement('canvas');
+      small.width = 24; small.height = 16;
+      const g = small.getContext('2d');
+      g.drawImage(document.querySelector('.night-tower'), 0, 0, 24, 16);
+      return [...g.getImageData(0, 0, 24, 16).data].filter((_, i) => i % 4 === 0);
+    });
+    const a = await look();
+    ctx.expect(a.some(v => v > 40), 'the tower is black');
+    await page.evaluate(() => window.__lenis.scrollTo(700, { immediate: true }));
+    await page.waitForTimeout(1500);
+    const b = await look();
+    const change = a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+    ctx.expect(change > 4, `the tower hardly moved (${change.toFixed(1)})`);
+  },
+
+  async 'tower-without'(ctx) {
+    const place = p => p.evaluate(() => document.querySelector('.night-arches').style.transform);
+    const page = await ctx.open('en');
+    const a = await place(page);
+    await page.evaluate(() => window.__lenis.scrollTo(700, { immediate: true }));
+    await page.waitForTimeout(300);
+    ctx.expect(await place(page) !== a, 'the drawn arches do not move with the page');
+    const calm = await ctx.open('en', { reduced: true });
+    await calm.evaluate(() => scrollTo(0, 700));
+    await calm.waitForTimeout(300);
+    ctx.expect(await place(calm) === '', 'the arches moved for a reduced-motion visitor');
+  },
+
+  async lift(ctx) {
+    const page = await ctx.open('en');
+    await page.waitForTimeout(1200);
+    ctx.expect(await page.locator('.lift-stop').count() >= 6, 'rooms are missing from the lift');
+    await page.locator('.lift-stop[href="#career"]').click();
+    await page.waitForTimeout(3200);
+    const top = await page.evaluate(() => document.querySelector('#career').getBoundingClientRect().top);
+    ctx.expect(Math.abs(top - 72) < 60, `the lift stopped ${Math.round(top)}px from the top`);
+    ctx.expect(await page.locator('.lift-stop[aria-current]').getAttribute('href') === '#career', 'the lift does not know where it is');
+    await page.locator('.footer-ride').scrollIntoViewIfNeeded();
+    await page.locator('.footer-ride').click();
+    await page.waitForTimeout(3400);
+    ctx.expect(await page.evaluate(() => scrollY) < 5, 'the ride back up did not reach the top');
+  },
+
+  async 'lift-phone'(ctx) {
+    const page = await ctx.open('ar', { mobile: true });
+    const dial = page.locator('.lift-dial');
+    ctx.expect(!await dial.isVisible(), 'the dial covers the entrance');
+    await page.evaluate(() => window.__lenis.scrollTo('#career', { immediate: true }));
+    await page.waitForTimeout(900);
+    await dial.click();
+    await page.waitForTimeout(500);
+    ctx.expect(await page.locator('.lift-stop[href="#gallery"]').isVisible(), 'the dial does not open the list of rooms');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    ctx.expect(!await page.locator('.lift-stop[href="#gallery"]').isVisible(), 'Escape does not close the list');
+    await noOverflow(ctx, page);
+  },
+
+  // Photos arrive under gold leaf and end as the plain, sharp <img>.
+  async 'pictures-leaf'(ctx) {
+    const page = await ctx.open('en', { stage: true, prepare: noteCovered });
+    await page.waitForTimeout(1500);
+    await centre(page, '#gallery .pcard .frame');
+    await leafTurns(ctx, page, '#gallery .pcard .frame');
+    await page.evaluate(() => { location.hash = 'exhibit-p1797112800000'; });
+    await page.locator('.exhibit-room').waitFor();
+    await leafTurns(ctx, page, '.room-cover');
+  },
+
+  async 'pictures-ripple'(ctx) {
+    const page = await ctx.open('en', { stage: true, prepare: noteCovered });
+    await page.waitForTimeout(1500);
+    const sel = '#gallery .pcard .frame';
+    await centre(page, sel);
+    await leafTurns(ctx, page, sel);
+    const box = await page.locator(sel).first().boundingBox();
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.move(box.x + box.width * (0.2 + i * 0.1), box.y + box.height * 0.5);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForFunction(q => document.querySelector(q).classList.contains('is-live'), sel, { timeout: 3000 })
+      .catch(() => ctx.expect(false, 'the picture does not answer the pointer'));
+    await page.waitForFunction(q => !document.querySelector(q).classList.contains('is-live'), sel, { timeout: 15_000 })
+      .catch(() => ctx.expect(false, 'the picture never settles'));
+  },
+
+  async 'pictures-viewer'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await page.waitForTimeout(1200);
+    await centre(page, '.vol-wall .frame');
+    await page.waitForTimeout(800);
+    await page.locator('.vol-wall .frame-open').first().click();
+    await page.locator('.gallery-wall-stage.is-ready').waitFor({ timeout: 12_000 });
+    const look = () => page.evaluate(() => {
+      const small = document.createElement('canvas');
+      small.width = 24; small.height = 16;
+      const g = small.getContext('2d');
+      g.drawImage(document.querySelector('.gallery-wall-stage'), 0, 0, 24, 16);
+      return [...g.getImageData(0, 0, 24, 16).data].filter((_, i) => i % 4 !== 3);
+    });
+    const far = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+    // Waits until two looks half a second apart agree: the tiles have landed.
+    const settled = async () => {
+      let was = await look();
+      for (let i = 0; i < 24; i++) {
+        await page.waitForTimeout(500);
+        const is = await look();
+        if (far(was, is) < 0.6) return is;
+        was = is;
+      }
+      ctx.expect(false, 'the tiles never settle');
+    };
+    await page.waitForTimeout(1500);
+    const one = await settled();
+    // A drag to the left brings the next photo.
+    await page.mouse.move(600, 280);
+    await page.mouse.down();
+    await page.mouse.move(420, 280, { steps: 5 });
+    await page.mouse.up();
+    ctx.expect(/^2 /.test(await page.locator('.gallery-wall-count').textContent()), 'dragging does not turn to the next photo');
+    await page.waitForTimeout(1500);
+    const two = await settled();
+    ctx.expect(far(one, two) > 5, `the second photo looks like the first (${far(one, two).toFixed(1)})`);
+    ctx.expect(await page.locator('.gallery-wall-photo.is-current img').getAttribute('alt'), 'the photo lost its description');
+    await page.keyboard.press('Escape');
+    await page.locator('.gallery-wall').waitFor({ state: 'detached', timeout: 5000 });
+  },
+
+  // Without a graphics card a drawn shutter opens over the photo instead; with
+  // reduced motion, or a photo 3D may not touch, the photo is simply there.
+  async 'pictures-plain'(ctx) {
+    const page = await ctx.open('en');
+    ctx.expect(await page.locator('canvas.frame-live').count() === 0, 'living pictures without a graphics card');
+    const cut = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#gallery .pcard .frame-leaf')).getPropertyValue('--cut')));
+    ctx.expect(await cut() < 1, 'the shutter is open before the picture arrives');
+    await centre(page, '#gallery .pcard .frame');
+    await page.waitForTimeout(400);
+    ctx.expect(await cut() > 12, `the shutter does not open (${await cut()})`);
+
+    const calm = await ctx.open('en', { stage: true, reduced: true });
+    ctx.expect(await calm.locator('.frame-live, .frame-leaf').count() === 0, 'reduced motion still gets effects on photos');
+
+    const other = await ctx.open('en', { stage: true, prepare: c => c.route(/photos\.test/, r => r.fulfill({
+      status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="teal"/></svg>',
+    })) });
+    const sel = '#gallery .pcard .frame';
+    await other.evaluate(q => { const img = document.querySelector(`${q} img`); img.loading = 'eager'; img.src = 'http://photos.test/a.svg'; }, sel);
+    await other.waitForTimeout(1500);
+    await centre(other, sel);
+    await other.waitForFunction(q => {
+      const f = document.querySelector(q);
+      return !f.matches('.is-live, .is-covered') && !f.querySelector('canvas');
+    }, sel, { timeout: 15_000 }).catch(() => ctx.expect(false, 'a photo from another site is stuck under its leaf'));
+  },
 };
 
+// Scrolls to a 3D exhibit and waits until its canvas holds a picture.
+async function drawn(ctx, page, sel) {
+  await centre(page, sel);
+  const canvas = page.locator(`canvas${sel}.is-ready, ${sel} canvas.is-ready`).first();
+  await canvas.waitFor({ timeout: 25_000 }).catch(() => ctx.expect(false, `${sel} never drew`));
+  await page.waitForTimeout(1200);
+  const lit = await canvas.evaluate(el => {
+    const { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] + data[i + 1] + data[i + 2] > 120) n++;
+    return n / (data.length / 4);
+  });
+  ctx.expect(lit > 0.01, `${sel} is empty (${(lit * 100).toFixed(2)}% lit)`);
+}
+async function noOverflow(ctx, page) {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ctx.expect(wide <= 0, `the page is ${wide}px too wide`);
+}
+
+async function openFilm(ctx, lang, options = {}) {
+  const page = await ctx.open(lang, { ...options, film: true });
+  await page.locator('.film--ready').waitFor({ timeout: 25_000 });
+  return page;
+}
+
+// Jumps the film to a moment (film time, see src/film/cut.js) and holds there.
+async function seek(page, moment) {
+  const { toScroll, END } = await import('../src/film/cut.js');
+  const q = moment === 1 ? 1 : toScroll(Math.min(moment, END));
+  await page.locator('.film-seek').evaluate((el, v) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, String(q));
+  await page.waitForTimeout(1500);
+}
+
 const roomTitle = async page => ((await page.locator('#exhibit-room-title').textContent({ timeout: 2000 }).catch(() => null)) || '').trim();
+
+// Notes every frame that was under gold leaf at some moment.
+const noteCovered = context => context.addInitScript(() => {
+  new MutationObserver(list => {
+    for (const { target } of list) if (target.classList?.contains('is-covered')) target.dataset.wasCovered = '1';
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+});
+
+async function leafTurns(ctx, page, sel) {
+  await page.waitForFunction(q => {
+    const f = document.querySelector(q);
+    return f.dataset.wasCovered && !f.matches('.is-live, .is-covered');
+  }, sel, { timeout: 20_000 }).catch(() => {});
+  const f = await page.evaluate(q => { const el = document.querySelector(q); return { was: el.dataset.wasCovered, now: el.className }; }, sel);
+  ctx.expect(f.was, `${sel} never wore gold leaf`);
+  ctx.expect(!/is-live|is-covered/.test(f.now), `${sel} never came out from under its leaf`);
+}
 
 async function wallCheck(ctx, lang, forwardKey) {
   const page = await ctx.open(lang);

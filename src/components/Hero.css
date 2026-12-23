@@ -178,7 +178,8 @@
   border-bottom: 1px solid rgba(255,255,255,0.15);
   transition: color 0.3s ease, border-color 0.3s ease;
 }
-.hero-links { display: flex; align-items: center; gap: 1.6rem; }
+.hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; justify-content: flex-end; }
+.hero-links .hero-tour-link { white-space: nowrap; }
 a.hero-tour-link { display: inline-block; }
 .hero-tour-link:hover {
   color: var(--gold);
@@ -260,4 +261,34 @@ a.hero-tour-link { display: inline-block; }
   }
   .hero-portrait-name { font-size: 1.25rem; }
   .hero-eyebrow { margin-bottom: 1.5rem; }
+}
+
+/* With 3D: the robot on its plinth takes the portrait's place, and more. */
+.hero-layout:has(.hero-portrait--stage) { grid-template-columns: minmax(0, 1fr) clamp(300px, 36vw, 600px); gap: 1rem; }
+.hero-portrait--stage { position: relative; min-width: 0; }
+.hero-stage { position: relative; height: clamp(360px, 62vh, 640px); margin-inline: -7% -9%; margin-top: -3rem; }
+.hero-stage .stage3d {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 34%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 34%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.hero-stage-hint {
+  position: absolute; inset-inline: 0; bottom: 0.2rem;
+  text-align: center; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--dust); pointer-events: none;
+}
+[dir='rtl'] .hero-stage-hint { letter-spacing: 0; font-family: var(--font-sans-ar); font-size: 0.75rem; }
+.hero-portrait--stage .hero-portrait-plaque { margin: 0.8rem auto 0; padding-top: 0.8rem; max-width: 280px; }
+@media (min-width: 769px) and (max-width: 1500px) {
+  .hero-layout:has(.hero-portrait--stage) .hero-headline { font-size: clamp(3.2rem, 6.4vw, 6.4rem); }
+  .hero-layout:has(.hero-portrait--stage) .hero-bottom { flex-direction: column; align-items: flex-start; gap: 1.75rem; margin-top: 2.5rem; }
+  .hero-layout:has(.hero-portrait--stage) .hero-cta { align-items: flex-start; }
+  .hero-layout:has(.hero-portrait--stage) .hero-links { justify-content: flex-start; }
+}
+@media (max-width: 768px) {
+  .hero-layout:has(.hero-portrait--stage) { grid-template-columns: 1fr; gap: 0; }
+  .hero-portrait--stage { display: block; margin-bottom: 1rem; }
+  .hero-stage { height: 250px; margin: -1.5rem -1.2rem 0; }
+  .hero-portrait--stage .hero-portrait-plaque { display: none; }
 }

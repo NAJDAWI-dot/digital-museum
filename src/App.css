@@ -4,3 +4,6 @@
 .site-wrapper {
   min-height: 100vh;
 }
+
+/* Covers the museum for the moment before the opening film's code arrives. */
+.film-hold { position: fixed; inset: 0; z-index: 55; background: #060504; }

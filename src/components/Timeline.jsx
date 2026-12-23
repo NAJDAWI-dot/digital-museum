@@ -1,9 +1,12 @@
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { useMuseum } from '../context/MuseumContext';
 import BrassPlaque from './BrassPlaque';
 import ShimmeringText from './anim/ShimmeringText';
+import Stage3D from '../stage/Stage3D';
+import { has3D } from '../stage/gate';
+import Crest from './Crest';
 import './Timeline.css';
 
 export default function Timeline() {
@@ -18,19 +21,32 @@ export default function Timeline() {
 
   const lineHeight = useTransform(scrollYProgress, [0.2, 0.8], ['0%', '100%']);
 
+  // With 3D, the robot drives at the head of the line.
+  const road = useRef(null);
+  const live = useRef({ y: 0 });
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    live.current.y = Math.min(1, Math.max(0, (v - 0.2) / 0.6)) * (road.current?.offsetHeight || 0);
+  });
+
   if (!timeline || timeline.length === 0) return null;
 
   return (
     <section id="career" className="timeline-section" data-light="soft" ref={containerRef}>
       <div className="container">
         <div className="timeline-header">
+          <Crest sign="road" centered />
           <h2 className="timeline-title serif">{t('timeline.title')}</h2>
           <p className="timeline-subtitle mono"><ShimmeringText text={t('timeline.subtitle')} /> <BrassPlaque id={3} /></p>
         </div>
 
-        <div className="timeline-container">
+        <div className="timeline-container" ref={road}>
           <motion.div className="timeline-line-bg" />
           <motion.div className="timeline-line-fill" style={{ height: lineHeight }} />
+          {has3D() && (
+            <motion.div className="timeline-driver" style={{ top: lineHeight }} aria-hidden="true">
+              <Stage3D name="road" live={live} />
+            </motion.div>
+          )}
 
           {timeline.map((item, index) => {
             const isEven = index % 2 === 0;

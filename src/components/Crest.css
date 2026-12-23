@@ -1,0 +1,31 @@
+.crest { display: flex; align-items: flex-end; gap: 1rem; margin-bottom: 1.1rem; color: var(--gold); }
+.crest--centered { justify-content: center; }
+.crest svg { flex: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.crest-rays { stroke: rgba(201, 169, 110, 0.55); }
+.crest-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s var(--ease-smooth); }
+.crest-sign { stroke-width: 1.5; stroke: var(--gold-light); opacity: 0; transition: opacity 0.9s ease 0.5s; }
+.crest.is-drawn .crest-draw { stroke-dashoffset: 0; }
+.crest.is-drawn .crest-sign { opacity: 1; }
+
+/* The line, ending in a small diamond. */
+.crest-line {
+  position: relative; flex: 0 1 min(34vw, 420px); height: 1px; margin-bottom: 13px;
+  background: linear-gradient(90deg, var(--gold), rgba(201, 169, 110, 0.12));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 1.5s var(--ease-smooth) 0.15s;
+}
+.crest-line::after {
+  content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px;
+  border: 1px solid var(--gold); transform: rotate(45deg);
+}
+.crest-line--back { background: linear-gradient(270deg, var(--gold), rgba(201, 169, 110, 0.12)); transform-origin: right; }
+.crest-line--back::after { right: auto; left: 0; }
+.crest--centered .crest-line { flex-basis: min(20vw, 220px); }
+.crest.is-drawn .crest-line { transform: none; }
+[dir='rtl'] .crest-line { background: linear-gradient(270deg, var(--gold), rgba(201, 169, 110, 0.12)); transform-origin: right; }
+[dir='rtl'] .crest-line::after { right: auto; left: 0; }
+[dir='rtl'] .crest-line--back { background: linear-gradient(90deg, var(--gold), rgba(201, 169, 110, 0.12)); transform-origin: left; }
+[dir='rtl'] .crest-line--back::after { left: auto; right: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .crest-draw, .crest-sign, .crest-line { transition: none; }
+}

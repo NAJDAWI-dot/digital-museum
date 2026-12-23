@@ -4,6 +4,8 @@ import { useMuseum } from '../context/MuseumContext';
 import { buildShareLink } from '../utils/shareLinks';
 import BrassPlaque from './BrassPlaque';
 import Magnetic from './anim/Magnetic';
+import { motion } from 'framer-motion';
+import { scrollToTarget } from '../lib/scrollTo';
 import './Footer.css';
 
 // "GitHub" was dropped as a share target: there's no such thing as sharing
@@ -65,6 +67,23 @@ export default function Footer() {
   return (
     <footer id="about" className="footer">
       <div className="container footer-inner">
+        {/* The way out: an arcade that draws itself, and the lift back up. */}
+        <svg className="footer-arcade" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <motion.path
+              key={i}
+              d={`M${i * 100 + 8} 118V52a42 42 0 0 1 84 0v66M${i * 100 + 17} 118V52a33 33 0 0 1 66 0v66M${i * 100} 118h100M${i * 100} 4h100`}
+              initial={{ pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 0.75 - Math.abs(i - 5.5) * 0.1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.6, delay: Math.abs(i - 5.5) * 0.09, ease: [0.16, 1, 0.3, 1] }}
+            />
+          ))}
+        </svg>
+        <button type="button" className="footer-ride mono" onClick={() => scrollToTarget('#hero')}>
+          <span>{t('lift.up')}</span><span aria-hidden="true">↑</span>
+        </button>
+
         <div className="footer-top">
           <div className="footer-brand">
             <div className="footer-logo serif">Hashem Najdawi</div>

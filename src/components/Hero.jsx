@@ -5,6 +5,9 @@ import { useMuseum } from '../context/MuseumContext';
 import { resolveAsset, isRealLink } from '../lib/assets';
 import { incrementCount } from '../utils/counterApi';
 import { startTour } from './GuidedTour';
+import { playFilm } from '../film/gate';
+import Stage3D from '../stage/Stage3D';
+import { has3D } from '../stage/gate';
 import BrassPlaque from './BrassPlaque';
 import SplittingText from './anim/SplittingText';
 import Magnetic from './anim/Magnetic';
@@ -93,6 +96,11 @@ export default function Hero({ revealed = true }) {
                 </Magnetic>
                 <div className="hero-links">
                   <Magnetic strength={0.18}>
+                    <button type="button" className="hero-tour-link hero-film mono" onClick={playFilm}>
+                      {t('film.watch')}
+                    </button>
+                  </Magnetic>
+                  <Magnetic strength={0.18}>
                     <button type="button" className="hero-tour-link mono" onClick={startTour}>
                       {t('hero.tour')}
                     </button>
@@ -118,9 +126,16 @@ export default function Hero({ revealed = true }) {
 
           {/* The curator: a framed portrait with an engraved placard, so the
               first thing a visitor meets is the person behind the collection.
-              Until a photo is set in the editor, a monogram holds the frame. */}
-          <motion.figure className="hero-portrait" variants={hang}>
-            <div className="hero-portrait-frame">
+              Until a photo is set in the editor, a monogram holds the frame.
+              With 3D, his robot stands here instead, under the portrait. */}
+          <motion.figure className={`hero-portrait ${has3D() ? 'hero-portrait--stage' : ''}`} variants={hang}>
+            {has3D() && (
+              <div className="hero-stage" data-cursor-label={t('stage.turn')}>
+                <Stage3D key={portrait || ''} name="hero" data={{ portrait }} drag label={t(portrait ? 'stage.heroPortrait' : 'stage.hero')} />
+                <span className="hero-stage-hint mono" aria-hidden="true">{t('stage.turn')}</span>
+              </div>
+            )}
+            {!has3D() && <div className="hero-portrait-frame">
               {portrait ? (
                 <img
                   className="hero-portrait-img"
@@ -134,7 +149,7 @@ export default function Hero({ revealed = true }) {
               ) : (
                 <span className="hero-portrait-monogram serif" aria-hidden="true">HN</span>
               )}
-            </div>
+            </div>}
             <figcaption className="hero-portrait-plaque">
               <span className="mono hero-portrait-kicker">{t('hero.curatorLabel')}</span>
               <span className="serif hero-portrait-name">{t('hero.curatorName')}</span>

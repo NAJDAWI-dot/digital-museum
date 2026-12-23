@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { MuseumProvider, useMuseum } from './context/MuseumContext';
 import Cursor from './components/Cursor';
 import NightWall from './components/NightWall';
+import Elevator from './components/Elevator';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -25,7 +26,9 @@ import ScrollProgress from './components/anim/ScrollProgress';
 import RoomRule from './components/RoomRule';
 import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
+import { FILM_EVENT, canPlayFilm, markSeen, opensWithFilm } from './film/gate';
 import './App.css';
+import './components/Deco.css';
 
 // Lazy-loaded: pulls in @supabase/supabase-js (~200kB), which every visitor would
 // otherwise pay for just to reach a below-the-fold, optional guestbook section.
@@ -36,11 +39,20 @@ const Guestbook = lazy(() => import('./components/Guestbook'));
 // mounted so AnimatePresence exit animations keep working.
 const AdminPanel = lazy(() => import('./components/AdminPanel'));
 
+// The opening film brings three.js and two 3D models, so it only loads when it
+// is going to play. If that fails, the visitor simply gets the museum.
+const MuseumFilm = lazy(() => import('./film/MuseumFilm').catch(() => ({ default: NoFilm })));
+function NoFilm({ onLeave }) {
+  useEffect(() => { onLeave(); }, [onLeave]);
+  return null;
+}
+const FILM_FADE_MS = 700; // matches .film--leaving
+
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function MuseumApp() {
-  const { settings, adminPanel } = useMuseum();
+  const { settings, adminPanel, setViewingProject } = useMuseum();
   const { t } = useTranslation();
 
   // Latches true on the first editor open — from then on the panel stays
@@ -65,11 +77,49 @@ function MuseumApp() {
   const handleReveal = useCallback(() => setRevealed(true), []);
   const handleDone = useCallback(() => setPreloaderGone(true), []);
 
+  // on → leaving (fading into the museum) → off. The hero waits for the film.
+  const [film, setFilm] = useState(() => (opensWithFilm() ? 'on' : 'off'));
+  const openedFrom = useRef(null);
+  useEffect(() => {
+    const start = () => {
+      if (!canPlayFilm()) return;
+      openedFrom.current = document.activeElement; // the museum goes inert, which drops focus
+      setFilm('on');
+    };
+    window.addEventListener(FILM_EVENT, start);
+    return () => window.removeEventListener(FILM_EVENT, start);
+  }, []);
+  const leaveFilm = useCallback((project) => {
+    markSeen();
+    setFilm(f => (f === 'on' ? 'leaving' : f));
+    if (project) setViewingProject(project);
+  }, [setViewingProject]);
+  useEffect(() => {
+    if (film === 'leaving') {
+      const gone = setTimeout(() => setFilm('off'), FILM_FADE_MS);
+      return () => clearTimeout(gone);
+    }
+    if (film === 'off' && openedFrom.current) {
+      // Back to the button that opened the film, unless an exhibit has taken
+      // over. The browser can go on treating the museum as inert for a few
+      // frames after the attribute is gone, so try until the focus lands.
+      const button = openedFrom.current;
+      openedFrom.current = null;
+      let tries = 30;
+      const refocus = () => {
+        if (document.activeElement !== document.body || document.querySelector('.exhibit-room')) return;
+        button.focus({ preventScroll: true });
+        if (tries-- > 0) requestAnimationFrame(refocus);
+      };
+      requestAnimationFrame(refocus);
+    }
+  }, [film]);
+
   useEffect(() => {
     if (reduced) return; // native scrolling; Lenis smoothing off
 
     const lenis = new Lenis({
-      lerp: 0.12,
+      lerp: 0.085,
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
@@ -116,21 +166,27 @@ function MuseumApp() {
       {!preloaderGone && (
         <Preloader onReveal={handleReveal} onDone={handleDone} />
       )}
-      <div className="site-wrapper grain-overlay">
+      {film !== 'off' && (
+        <Suspense fallback={<div className="film-hold" />}>
+          <MuseumFilm curtainUp={revealed} leaving={film === 'leaving'} onLeave={leaveFilm} />
+        </Suspense>
+      )}
+      <div className="site-wrapper grain-overlay" inert={film === 'on'}>
         <NightWall />
         <ScrollProgress />
-        <Navbar revealed={revealed} />
+        <Navbar revealed={revealed && film !== 'on'} />
+        <Elevator revealed={revealed && film !== 'on'} />
         <main>
-          <Hero revealed={revealed} />
+          <Hero revealed={revealed && film !== 'on'} />
           <Showreel />
           <NowBlock />
           <FeaturedBanner />
-          <RoomRule numeral="I" label={t('rooms.collection')} />
+          <RoomRule numeral="I" label={t('rooms.collection')} behind="robot" />
           <Gallery />
-          <RoomRule numeral="II" label={t('rooms.workshop')} />
+          <RoomRule numeral="II" label={t('rooms.workshop')} behind="gears" />
           <Toolkit />
           <Workshop />
-          <RoomRule numeral="III" label={t('rooms.archive')} />
+          <RoomRule numeral="III" label={t('rooms.archive')} behind="prints" />
           <Timeline />
           <Volunteering />
           <Testimonials />

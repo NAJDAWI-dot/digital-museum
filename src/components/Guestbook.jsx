@@ -6,6 +6,7 @@ import { getSupabaseClient } from '../utils/supabaseClient';
 import ShimmeringText from './anim/ShimmeringText';
 import LottieBadge from './anim/LottieBadge';
 import goldSeal from '../assets/lottie/gold-seal.json';
+import Crest from './Crest';
 import './Guestbook.css';
 
 const TABLE = 'guestbook_entries';
@@ -173,6 +174,7 @@ export default function Guestbook() {
           {...lightsUp(inView)}
         >
           <div className="section-label"><ShimmeringText text={t('gb.eyebrow')} /></div>
+          <Crest sign="quill" centered />
           <h2 className="guestbook-title serif">{t('gb.title')}</h2>
           <p className="guestbook-subtitle mono">{t('gb.subtitle')}</p>
         </motion.div>

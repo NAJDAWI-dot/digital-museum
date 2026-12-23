@@ -1,0 +1,71 @@
+.lift {
+  --car: 0;
+  position: fixed; z-index: calc(var(--z-nav) - 1);
+  inset-inline-end: clamp(0.5rem, 1.1vw, 1.1rem); top: 50%;
+  transform: translateY(-50%);
+  opacity: 0; pointer-events: none; transition: opacity 1s ease 0.8s;
+}
+.lift.is-in { opacity: 1; pointer-events: auto; }
+.lift-dial { display: none; }
+.lift-shaft { position: relative; padding: 0 2px; }
+.lift-shaft ol { list-style: none; display: flex; flex-direction: column; }
+/* Two cables, and the brass car that hangs on them. */
+.lift-shaft::before {
+  content: ''; position: absolute; inset-block: 20px; inset-inline-end: 16px; width: 9px;
+  border-inline: 1px solid rgba(201, 169, 110, 0.28);
+}
+.lift-car {
+  position: absolute; inset-inline-end: 7px; top: 4px; width: 27px; height: 32px;
+  transform: translateY(calc(var(--car) * (100cqh - 40px)));
+  border: 1px solid var(--gold); border-radius: 14px 14px 3px 3px;
+  background: linear-gradient(180deg, rgba(223, 194, 143, 0.34), rgba(201, 169, 110, 0.12));
+  box-shadow: 0 0 18px rgba(223, 180, 110, 0.32);
+}
+.lift-shaft { container-type: size; width: 44px; height: calc(var(--stops, 7) * 40px); }
+.lift-stop {
+  position: relative; display: flex; align-items: center; justify-content: flex-end;
+  height: 40px; width: 40px; margin-inline-start: auto;
+}
+.lift-mark {
+  width: 22px; margin: 0 9px; text-align: center; font-family: var(--font-serif); font-size: 0.92rem; line-height: 22px;
+  color: var(--dust); background: rgba(13, 13, 13, 0.82); border-radius: 50%; transition: color 0.4s ease, transform 0.4s var(--ease-smooth);
+}
+.lift-stop[aria-current] .lift-mark { color: var(--linen); background: none; transform: scale(1.12); }
+.lift-stop:hover .lift-mark { color: var(--gold-light); }
+.lift-name {
+  position: absolute; inset-inline-end: 44px; padding: 0.4rem 0.75rem; white-space: nowrap;
+  font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--linen);
+  background: rgba(13, 13, 13, 0.92); border: 1px solid rgba(201, 169, 110, 0.35); border-radius: 2px;
+  opacity: 0; transform: translateX(8px); pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.45s var(--ease-smooth);
+}
+[dir='rtl'] .lift-name { transform: translateX(-8px); }
+.lift-stop:hover .lift-name, .lift-stop:focus-visible .lift-name { opacity: 1; transform: none; }
+
+@media (max-height: 460px) { .lift { display: none; } }
+@media (max-width: 1023px) {
+  /* On the left in Arabic too: the chat button is always on the right. */
+  .lift { inset-inline: auto; top: auto; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); left: 1.1rem; transform: none; }
+  /* The way in needs no dial, and the words there reach the corner. */
+  .lift.lift--ground { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s ease; }
+  .lift-dial {
+    display: grid; place-items: center; position: relative; width: 48px; height: 48px; border: 0; border-radius: 50%;
+    background: rgba(13, 13, 13, 0.92); color: var(--linen); font-family: var(--font-serif); font-size: 0.95rem;
+  }
+  .lift-dial svg { position: absolute; inset: 0; fill: none; stroke: rgba(201, 169, 110, 0.28); transform: rotate(-90deg); }
+  .lift-dial-ring { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--car)); }
+  .lift-shaft {
+    position: absolute; bottom: 60px; left: 0; width: 224px;
+    height: calc(var(--stops, 7) * 46px + 16px); padding: 8px;
+    background: rgba(13, 13, 13, 0.97); border: 1px solid rgba(201, 169, 110, 0.35); border-radius: 4px;
+    opacity: 0; visibility: hidden; transform: translateY(12px); transform-origin: bottom;
+    transition: opacity 0.25s ease, transform 0.4s var(--ease-smooth), visibility 0s linear 0.3s;
+  }
+  .lift.is-open .lift-shaft { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .lift-shaft::before, .lift-car { display: none; }
+  .lift-stop { width: 100%; height: 46px; flex-direction: row-reverse; justify-content: flex-end; }
+  .lift-name { position: static; opacity: 1; transform: none; border: 0; background: none; font-size: 0.72rem; }
+  [dir='rtl'] .lift-name { transform: none; }
+  .lift-stop[aria-current] .lift-name { color: var(--gold); }
+}
+@media (prefers-reduced-motion: reduce) { .lift, .lift-name, .lift-shaft { transition: none; } }

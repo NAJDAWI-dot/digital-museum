@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { resolveAsset } from '../lib/assets';
 import { lockScroll, unlockScroll } from '../lib/scrollLock';
+import Stage3D from '../stage/Stage3D';
 import './GalleryWall.css';
 
 const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), [href], [tabindex]:not([tabindex="-1"])';
@@ -11,15 +12,29 @@ const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), [href], [tabinde
 // visible at the edges. Step with the arrows, the keyboard or a swipe; the
 // photo "on that side" comes forward, so in Arabic (RTL) the next photo is on
 // the left. Escape closes only this wall, never an exhibit room behind it.
+//
+// With 3D the photo is made of golden tiles that scatter and settle as the next
+// one (swirl in src/stage/pictures.js), and the plain photos stay underneath
+// for screen readers and for when it can't be drawn.
 export default function GalleryWall({ images, startIndex = 0, title, onClose }) {
   const { t } = useTranslation();
   const n = images.length;
   const [idx, setIdx] = useState(Math.min(Math.max(startIndex, 0), n - 1));
   const rootRef = useRef(null);
   const swipeX = useRef(null);
+  const swiped = useRef(false);
   const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 
-  const step = useCallback((d) => setIdx(i => (i + d + n) % n), [n]);
+  const [showy] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [stage] = useState({ images });
+  const live = useRef({ idx, way: 1, pull: 0, side: rtl ? -1 : 1 });
+  live.current.idx = idx;
+
+  const step = useCallback((d) => {
+    live.current.way = d * (rtl ? -1 : 1);
+    live.current.pull = 0;
+    setIdx(i => (i + d + n) % n);
+  }, [n, rtl]);
 
   // Focus in, scroll locked, focus back to the opener on the way out.
   useEffect(() => {
@@ -55,12 +70,21 @@ export default function GalleryWall({ images, startIndex = 0, title, onClose }) 
     return () => window.removeEventListener('keydown', onKey, true);
   }, [n, onClose, rtl, step]);
 
-  const onPointerDown = (e) => { swipeX.current = e.clientX; };
+  const onPointerDown = (e) => { swipeX.current = e.clientX; swiped.current = false; };
+  // Pulling at the picture loosens its tiles before it lets go.
+  const onPointerMove = (e) => {
+    if (swipeX.current === null || n < 2) return;
+    const pull = Math.max(-1, Math.min(1, (swipeX.current - e.clientX) / 220));
+    live.current.pull = pull * live.current.side;
+  };
+  const onPointerCancel = () => { swipeX.current = null; live.current.pull = 0; };
   const onPointerUp = (e) => {
     if (swipeX.current === null) return;
     const dx = e.clientX - swipeX.current;
-    swipeX.current = null;
+    onPointerCancel();
     if (Math.abs(dx) < 48 || n < 2) return;
+    // The click that ends a mouse drag lands on the photo that just moved aside.
+    swiped.current = true;
     // Dragging the picture leftwards brings in the one on the right.
     const towardEnd = dx < 0 ? !rtl : rtl;
     step(towardEnd ? 1 : -1);
@@ -87,12 +111,13 @@ export default function GalleryWall({ images, startIndex = 0, title, onClose }) 
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
+      {showy && <Stage3D name="swirl" data={stage} live={live} surface=".gallery-wall" now className="gallery-wall-stage" />}
       <div className="gallery-wall-top">
         <span className="gallery-wall-title serif">{title}</span>
         <button type="button" className="gallery-wall-btn" onClick={onClose} aria-label={t('wall.close')}>×</button>
       </div>
 
-      <div className="gallery-wall-track" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+      <div className="gallery-wall-track" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onPointerLeave={onPointerCancel}>
         {images.map((src, k) => {
           const d = offset(k);
           if (Math.abs(d) > 1) return null;
@@ -102,7 +127,7 @@ export default function GalleryWall({ images, startIndex = 0, title, onClose }) 
               className={`gallery-wall-photo ${d === 0 ? 'is-current' : 'is-side'}`}
               style={{ '--d': rtl ? -d : d }}
               aria-hidden={d !== 0}
-              onClick={d !== 0 ? () => step(d) : undefined}
+              onClick={d !== 0 ? () => { if (!swiped.current) step(d); } : undefined}
             >
               <span className="gallery-wall-mat">
                 <img
