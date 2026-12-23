@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { ARCHIVE, RING, SCREENS, VACCINE } from './cut';
+import { hallLight } from './light';
 
 const ROWS = [22, 13, 4, -5, -14, -23, -32, -41, -50]; // z of each rib
 const HALF = 11,
@@ -28,7 +29,8 @@ const reflectShader = {
     void main(){
       vec2 uv = vUv.xy / vUv.w; vec3 v = cameraPosition - vW; float d = length(v); vec3 c = vec3(0.); float n = 0.;
       for (int i = -3; i <= 3; i++) for (int j = -1; j <= 1; j++) { float w = 1. / (1. + float(i*i) * .35 + float(j*j)); c += min(texture2D(tDiffuse, uv + vec2(float(j) * .0016, float(i) * .0034)).rgb, vec3(4.)) * w; n += w; }
-      float fres = .12 + .88 * pow(1. - clamp(v.y / d, 0., 1.), 3.);
+      // Polished stone reflects little straight down and almost everything at a glance.
+      float fres = .05 + .95 * pow(1. - clamp(v.y / d, 0., 1.), 4.);
       vec2 g = abs(fract(vW.xz / 2.75) - .5); float seam = smoothstep(.5, .494, max(g.x, g.y));
       gl_FragColor = vec4(c / n * fres * strength * mix(.35, 1., seam), 1.);
     }`,
@@ -84,8 +86,10 @@ const SERIF = '500 $px "Cormorant Garamond", Amiri, Georgia, serif';
 
 export function buildHall(scene, picture, lite, box, { frames, screens: films, prints }) {
   const lit = []; // { z, set(k) } things that come on with their row
-  const stone = new THREE.MeshStandardMaterial({ color: 0x2a231b, roughness: 0.82 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.9, side: THREE.DoubleSide });
+  const { u: glowing, light } = hallLight({ rows: ROWS, half: HALF, spring: SPRING, archive: ARCHIVE });
+  const stone = light(new THREE.MeshStandardMaterial({ color: 0x75644f, roughness: 0.86 }), 1);
+  const dark = light(new THREE.MeshStandardMaterial({ color: 0x4a3d30, roughness: 0.92, side: THREE.DoubleSide }), 0);
+  const ceiling = light(new THREE.MeshStandardMaterial({ color: 0x5d4e3d, roughness: 0.92, side: THREE.DoubleSide }), 2);
   const add = (geo, mat, x, y, z) => {
     const o = new THREE.Mesh(geo, mat);
     o.position.set(x, y, z);
@@ -95,7 +99,7 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
 
   const floor = add(
     new THREE.PlaneGeometry(60, 230),
-    new THREE.MeshStandardMaterial({ color: 0x0b0a09, roughness: 0.5, metalness: 0.2 }),
+    light(new THREE.MeshStandardMaterial({ color: 0x16120f, roughness: 0.42 }), 3),
     0,
     0,
     -65,
@@ -116,7 +120,7 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
   scene.add(mirror);
 
   // Vault, side walls and end walls.
-  const vault = add(new THREE.CylinderGeometry(HALF + 0.9, HALF + 0.9, 88, 48, 1, true, 0, Math.PI), dark, 0, SPRING, -11.5);
+  const vault = add(new THREE.CylinderGeometry(HALF + 0.9, HALF + 0.9, 88, 48, 1, true, 0, Math.PI), ceiling, 0, SPRING, -11.5);
   vault.quaternion.setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)),
   );
@@ -144,7 +148,7 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     arch = new THREE.TorusGeometry(HALF + 0.35, 0.5, 8, 60, Math.PI);
   const strip = new THREE.TorusGeometry(HALF - 0.2, 0.035, 6, 80, Math.PI),
     leg = new THREE.BoxGeometry(0.07, SPRING, 0.07);
-  for (const z of ROWS) {
+  ROWS.forEach((z, i) => {
     const m = new THREE.MeshBasicMaterial({ color: 0 });
     for (const s of [-1, 1]) {
       add(pier, stone, s * (HALF + 0.35), SPRING / 2, z);
@@ -152,23 +156,14 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     }
     add(arch, stone, 0, SPRING, z).scale.z = 1.3;
     add(strip, m, 0, SPRING, z);
-    const pools = [-1, 1].map((s) => {
-      const g = glow(9, 9, 0xffd9a0);
-      g.rotation.x = -Math.PI / 2;
-      g.position.set(s * 8.4, 0.03, z);
-      scene.add(g);
-      return g;
-    });
     lit.push({
       z,
       set(k) {
-        m.color.setRGB(2.6 * k, 1.75 * k, 0.85 * k);
-        pools.forEach((p) => {
-          p.material.opacity = 0.16 * k;
-        });
+        m.color.setRGB(3.4 * k, 2.35 * k, 1.25 * k);
+        glowing.ribOn.value[i] = 1.5 * k;
       },
     });
-  }
+  });
 
   // Framed photos, each with its own picture light.
   const gold = new THREE.MeshStandardMaterial({
@@ -176,7 +171,7 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     metalness: 0.9,
     roughness: 0.35,
     emissive: GOLD,
-    emissiveIntensity: 0.05,
+    emissiveIntensity: 0.02,
   });
   const matte = new THREE.MeshStandardMaterial({ color: 0x0c0b0a, roughness: 0.9 });
   // Hangs a framed picture, no bigger than maxW by maxH, with its name on a plate below.
@@ -218,7 +213,7 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
       set(k) {
         pic.color.setScalar(0.78 * k);
         plate.color.setScalar(k);
-        wash.material.opacity = 0.3 * k;
+        wash.material.opacity = 0.14 * k;
       },
     };
   };
@@ -240,7 +235,8 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     ring.add(o);
     return o;
   };
-  cyl(RING.r, RING.h, new THREE.MeshStandardMaterial({ color: 0x0e0e11, roughness: 0.62, metalness: 0.2 }), RING.h / 2);
+  // Its painted top is worn matte, so lamps leave a soft sheen and no glare.
+  cyl(RING.r, RING.h, light(new THREE.MeshStandardMaterial({ color: 0x1b1a1c, roughness: 0.78 }), 0), RING.h / 2);
   const flat = (geo, m, y) => {
     const o = new THREE.Mesh(geo, m);
     o.rotation.x = -Math.PI / 2;
@@ -251,7 +247,7 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
   };
   flat(
     new THREE.RingGeometry(RING.r - 0.42, RING.r - 0.04, 96),
-    new THREE.MeshStandardMaterial({ color: 0x9d9a94, roughness: 0.6 }),
+    light(new THREE.MeshStandardMaterial({ color: 0xb5b0a6, roughness: 0.7 }), 0),
     RING.h + 0.004,
   );
   for (const x of [-1.5, 1.5])
@@ -267,11 +263,16 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
   ring.add(line);
 
   // Screening room: the web projects on giant glowing screens.
+  const bezel = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.35 });
+  for (const s of [-1, 1]) add(new THREE.PlaneGeometry(25, 15), stone, s * 17, 7.5, -67.5).rotation.y = (-s * Math.PI) / 2;
   const sizes = films.map(() => ({ w: 6.4, h: 4 }));
   const screens = films.map(({ src }, i) => {
     const { x, y, z, turn } = SCREENS[i],
       m = new THREE.MeshBasicMaterial({ color: 0 }),
-      halo = glow(13.4, 10.2, 0x8fa9d8);
+      halo = glow(13.4, 10.2, 0x8fa9d8),
+      shine = new THREE.Vector3(0.5, 0.6, 0.8);
+    glowing.tvAt.value[i].set(x, y, z);
+    glowing.tvFace.value[i].set(Math.sin(turn), 0, Math.cos(turn));
     picture(src, (t) => {
       const a = t.image.width / t.image.height,
         w = Math.min(6.4, 4.2 * a),
@@ -280,6 +281,16 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
       m.map = t;
       m.needsUpdate = true;
       add(new THREE.PlaneGeometry(w, h), m, x, y, z).rotation.y = turn;
+      const back = add(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.16), bezel, x, y, z);
+      back.rotation.y = turn;
+      back.translateZ(-0.1);
+      // The screen throws its own colours on the room.
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      const g = c.getContext('2d');
+      g.drawImage(t.image, 0, 0, 1, 1);
+      const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+      shine.set(r, gr, b).divideScalar(255).multiply(shine.clone().set(r, gr, b).divideScalar(255)).addScalar(0.02);
       halo.scale.set(w / 6.4, h / 4, 1);
     });
     halo.position.set(x, y, z - 0.3);
@@ -287,7 +298,8 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     scene.add(halo);
     return (k) => {
       m.color.setScalar(0.95 * k);
-      halo.material.opacity = 0.2 * k;
+      halo.material.opacity = 0.1 * k;
+      glowing.tvColor.value[i].copy(shine).multiplyScalar(2.4 * k);
     };
   });
 
@@ -335,17 +347,18 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
   scene.add(show);
   const plinth = new THREE.Mesh(
     new THREE.BoxGeometry(3.6, 1.5, 3.6),
-    new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.55 }),
+    light(new THREE.MeshStandardMaterial({ color: 0x3a322a, roughness: 0.6 }), 0),
   );
   plinth.position.y = 0.75;
+  plinth.castShadow = plinth.receiveShadow = true;
   const glass = new THREE.Mesh(
     new THREE.BoxGeometry(3.4, 2.7, 3.4),
+    // Clean glass shows only what it reflects, so that is all it adds.
     new THREE.MeshStandardMaterial({
-      color: 0xbfd6e6,
+      color: 0,
       transparent: true,
-      opacity: 0.07,
-      roughness: 0.04,
-      metalness: 0.2,
+      blending: THREE.AdditiveBlending,
+      roughness: 0.03,
       depthWrite: false,
     }),
   );
@@ -359,6 +372,16 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     lamp = new THREE.SpotLight(0xffecd2, 0, 14, 0.42, 0.6, 1.3);
   lamp.position.set(-1.6, 9.5, 2.6);
   lamp.target.position.set(0, 2, 0);
+  if (!lite) {
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(1024, 1024);
+    lamp.shadow.radius = 3;
+    lamp.shadow.normalBias = 0.03;
+    lamp.shadow.bias = -0.0005;
+    lamp.shadow.camera.near = 3;
+    lamp.shadow.autoUpdate = false;
+    lamp.shadow.needsUpdate = true;
+  }
   const turn = new THREE.Group();
   turn.position.y = 1.52;
   show.add(plinth, glass, edges, turn, lamp, lamp.target);
@@ -376,14 +399,43 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     turn.add(cool);
   }
 
+  // Every lamp that lights the hall is a thing hanging in it.
+  const casing = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metalness: 0.6, roughness: 0.5 });
+  const fixture = (from, to, hung = true) => {
+    const g = new THREE.Group(),
+      lens = new THREE.MeshBasicMaterial({ color: 0 }),
+      can = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.8, 32, 1, true), casing),
+      back = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), casing),
+      glass = new THREE.Mesh(new THREE.CircleGeometry(0.24, 32), lens);
+    casing.side = THREE.DoubleSide;
+    can.rotation.x = Math.PI / 2;
+    back.rotation.x = -Math.PI / 2;
+    back.position.z = -0.4;
+    glass.position.z = 0.28;
+    g.add(can, back, glass);
+    g.position.copy(from);
+    g.lookAt(to);
+    g.translateZ(-0.45); // the light starts at the glass
+    scene.add(g);
+    const top = hung ? SPRING + Math.sqrt((HALF + 0.9) ** 2 - from.x ** 2) - from.y : 0;
+    if (hung) add(new THREE.CylinderGeometry(0.035, 0.035, top, 8), casing, g.position.x, from.y + top / 2 + 0.2, g.position.z);
+    else add(new THREE.BoxGeometry(HALF - Math.abs(from.x) + 0.2, 0.08, 0.08), casing, (from.x + Math.sign(from.x) * HALF) / 2, from.y, g.position.z);
+    return lens.color;
+  };
+  const vaccineLens = { color: fixture(new THREE.Vector3(VACCINE.x - 1.6, 9.5, VACCINE.z + 2.6), new THREE.Vector3(VACCINE.x, 2, VACCINE.z)) };
+
   const { smoothstep } = THREE.MathUtils;
   return {
     mirror,
+    fixture,
     foot,
     sizes,
     vaccine(k, spin) {
-      lamp.intensity = 60 * k;
-      cool.intensity = 9 * k;
+      lamp.intensity = 95 * k;
+      // Drawn at least once: surfaces can't read a shadow that was never made.
+      lamp.shadow.needsUpdate = k > 0 || !lamp.shadow.map;
+      if (vaccineLens) vaccineLens.color.setRGB(9 * k, 7.6 * k, 5.6 * k);
+      cool.intensity = 2.2 * k;
       edges.material.opacity = 0.55 * k;
       turn.rotation.y = spin;
     },
@@ -397,7 +449,8 @@ export function buildHall(scene, picture, lite, box, { frames, screens: films, p
     },
     // The archive lights up around the camera; end: the daylight at its far side.
     archive(on, z, end) {
-      thread.color.setRGB(2.2 * on, 1.5 * on, 0.75 * on);
+      thread.color.setRGB(2.6 * on, 1.8 * on, 0.95 * on);
+      glowing.threadOn.value = 1.5 * on;
       dawn.color.setRGB(0.1 * on + 5 * end, 0.075 * on + 4.4 * end, 0.04 * on + 3.6 * end);
       for (const c of corridor) c.set(on * (1 - smoothstep(z - c.z, 14, 34)));
     },

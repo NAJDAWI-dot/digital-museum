@@ -68,7 +68,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
       const [from, to] = yearSpan(i, all.length);
       return { from, to, year: e.year, title: e.title, place: e.organization };
     }),
-    parts: ['blade', 'sensors', 'line', 'motors', 'drivers', 'brain'].map((key) => ({
+    parts: ['blade', 'sensors', 'motors', 'line', 'drivers', 'brain'].map((key) => ({
       key,
       title: t(`film.parts.${key}.title`),
       text: t(`film.parts.${key}.text`),

@@ -254,6 +254,69 @@ const CHECKS = {
     spans.forEach(([a, b], i) => ctx.expect(b > a && a === (i ? spans[i - 1][1] : 0), `scene ${i} leaves a gap or overlaps`));
   },
 
+  // The match obeys its own physics: wheels turn as far as the robot travels,
+  // nothing passes through the ring or the floor, and nothing jumps.
+  async 'film-physics'(ctx) {
+    const { RING, robotAt, rivalAt, standAt, matchTime } = await import('../src/film/cut.js');
+    const { TYRE } = await import('../src/film/match.js');
+    const order = ['hit', 'over', 'land', 'rest'].map(matchTime);
+    ctx.expect(order.every((t, i) => t > (i ? order[i - 1] : 0.582) && t < 0.7), `the match does not play out in order: ${order.map(t => t.toFixed(3))}`);
+    const step = 0.0002; // about 12 ms of film
+    let a = robotAt(0.24), b = rivalAt(0.582);
+    for (let p = 0.24 + step; p < 0.77; p += step) {
+      const r = robotAt(p), at = p.toFixed(4);
+      const cut = p >= 0.51 && p - step < 0.51; // the film cuts to the match here
+      const went = Math.hypot(r.x - a.x, r.z - a.z), rolled = Math.abs(r.roll - a.roll) * TYRE;
+      if (!cut) {
+        ctx.expect(went < 0.08, `the robot jumps ${went.toFixed(2)} at ${at}`);
+        if (standAt(p) < 0.05 || p >= 0.51) ctx.expect(rolled < went * 1.15 + 0.003 && (rolled > went * 0.9 - 0.003 || (p > matchTime('line') - 0.001 && p < 0.7)), `at ${at} the wheels roll ${rolled.toFixed(3)} while the robot moves ${went.toFixed(3)}`);
+      }
+      ctx.expect(Math.hypot(r.x, r.z) + 0.95 < RING.r, `the robot's front wheels leave the ring at ${at}`);
+      a = r;
+      if (p < 0.582 || p > 0.7) continue;
+      const o = rivalAt(p);
+      ctx.expect(Math.abs(o.y - b.y) < 0.08 && Math.abs(o.tip - b.tip) < 0.12, `the rival jumps at ${at}`);
+      for (const z of [-0.6, 0.45]) {
+        const low = o.y + 0.33 * Math.cos(o.tip) + z * Math.sin(o.tip) - 0.33;
+        ctx.expect(low > -0.05, `a wheel of the rival is ${(-low).toFixed(2)} under the floor at ${at}`);
+      }
+      b = o;
+    }
+    ctx.expect(Math.hypot(b.x, b.z) > RING.r, 'the rival is still in the ring');
+  },
+
+  // Bright metal keeps its shape, and the picture is never lost in the dark.
+  async 'film-light'(ctx) {
+    const page = await openFilm(ctx, 'en');
+    for (const [p, dark] of [[0.17, 0.03], [0.55, 0.02], [0.8, 0.06]]) {
+      await seek(page, p);
+      const shot = (await page.screenshot({ timeout: 25_000 })).toString('base64');
+      const { burnt, mean } = await page.evaluate(async (data) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }), g = c.getContext('2d');
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let burnt = 0, sum = 0;
+        for (let i = 0; i < d.length; i += 4) { if (Math.min(d[i], d[i + 1], d[i + 2]) > 249) burnt++; sum += d[i] + d[i + 1] + d[i + 2]; }
+        return { burnt: burnt / (d.length / 4), mean: sum / (d.length / 4) / 765 };
+      }, shot);
+      ctx.expect(burnt < 0.006, `${(burnt * 100).toFixed(1)}% of the picture is burnt out at ${p}`);
+      ctx.expect(mean > dark, `the picture is nearly black at ${p} (${mean.toFixed(3)})`);
+    }
+  },
+
+  // The white between the archive and the credits is only a blink.
+  async 'film-flash'(ctx) {
+    const page = await openFilm(ctx, 'en');
+    for (const p of [1.48, 1.515]) {
+      await seek(page, p);
+      const white = await page.locator('.film-flash').evaluate(el => (getComputedStyle(el).visibility === 'hidden' ? 0 : Number(getComputedStyle(el).opacity)));
+      ctx.expect(white < 0.05, `the screen is still white at ${p}`);
+    }
+  },
+
   // A first visit opens on the film; Skip lands in the museum, once per tab.
   async 'film-opens'(ctx) {
     const page = await openFilm(ctx, 'en');
@@ -363,12 +426,13 @@ const CHECKS = {
       });
     } });
     ctx.expect(clips.length === 0 && !await page.evaluate(() => window.__audio), 'sound was loaded before anyone asked for it');
-    await page.locator('.film-sound').click();
-    await page.waitForFunction(() => window.__audio?.state === 'running');
+    // Drawn in software, the film gives a click only about one frame a second.
+    await page.locator('.film-sound').click({ timeout: 30_000 });
+    await page.waitForFunction(() => window.__audio?.state === 'running', null, { timeout: 20_000 });
     await page.waitForTimeout(2500);
     ctx.expect(clips.length >= 20 && clips.every(c => c < 400), `the recordings did not all load (${clips.join()})`);
     await seek(page, 0.6);
-    await page.locator('.film-skip').click();
+    await page.locator('.film-skip').click({ timeout: 30_000 });
     await page.waitForFunction(() => window.__audio.state === 'closed');
   },
 

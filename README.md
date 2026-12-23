@@ -18,6 +18,9 @@ trackpad a faint torch follows the pointer.
   plays by itself, scrolling takes over the camera, and Skip goes straight to
   the museum. "Watch the film" in the hero plays it again. The speaker button
   turns on its sound: real recordings, placed where they happen on screen.
+  The match is a small physics simulation (`match.js`), the hall's lamps light
+  its stone (`light.js`), and the picture goes through a camera lens with focus,
+  motion blur and soft contact shadows (`lens.js`).
 - **The tower** (`src/stage/tower.js`): the museum is one tall round tower, and
   the page's background sinks through it as you scroll. It brightens while you
   move and dims when you stop to read. A **lift** at the side (a dial on phones)
@@ -100,6 +103,9 @@ under `film` in `src/i18n/`. The two CAD models it shows are in `public/film/`,
 and the order and timing of the shots are in `src/film/cut.js`. Its recordings
 are in `public/film/sound/`; `CREDITS.md` there says who made them. Keep that
 file and the names in the film's credits: two of the licences require it.
+The sounds of the match follow the simulation, so changing a weight or a grip in
+`match.js` moves them too. On a slow machine the film lowers its resolution
+first, then drops the lens effects, then the floor's reflections.
 
 The showroom shows a real model for the sumo robot and the vaccine box
 (`MODELS` in `src/components/Showroom.jsx`), web projects on screens, and every
