@@ -178,12 +178,12 @@ function MuseumApp() {
           <Showreel />
           <NowBlock />
           <FeaturedBanner />
-          <RoomRule numeral="I" label={t('rooms.collection')} />
+          <RoomRule numeral="I" label={t('rooms.collection')} behind="robot" />
           <Gallery />
-          <RoomRule numeral="II" label={t('rooms.workshop')} />
+          <RoomRule numeral="II" label={t('rooms.workshop')} behind="gears" />
           <Toolkit />
           <Workshop />
-          <RoomRule numeral="III" label={t('rooms.archive')} />
+          <RoomRule numeral="III" label={t('rooms.archive')} behind="prints" />
           <Timeline />
           <Volunteering />
           <Testimonials />

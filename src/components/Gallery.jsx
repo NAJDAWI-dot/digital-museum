@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMuseum } from '../context/MuseumContext';
+import Showroom from './Showroom';
 import ProjectCard from './ProjectCard';
 import BrassPlaque from './BrassPlaque';
 import './Gallery.css';
@@ -56,6 +57,8 @@ export default function Gallery() {
         </div>
 
         <div className="gallery-divider"></div>
+
+        <Showroom />
 
         {/* Filters — the gold pill morphs between the active option */}
         <div className="gallery-filters">

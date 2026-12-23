@@ -261,7 +261,8 @@
       "exhibits": "The exhibits",
       "with": "Built together with",
       "guided": "Guided by",
-      "events": "Events along the way"
+      "events": "Events along the way",
+      "sound": "Sound recordings"
     },
     "end": {
       "title": "Thank you for watching",
@@ -275,5 +276,18 @@
       "linkedin": "LinkedIn",
       "cv": "Download CV"
     }
+  },
+  "stage": {
+    "hero": "Sumo robot 311 on a lit plinth",
+    "heroPortrait": "Portrait of Hashem Najdawi behind sumo robot 311",
+    "turn": "Drag to turn",
+    "drag": "Drag",
+    "showroom": "The collection in 3D",
+    "prev": "Previous exhibit",
+    "next": "Next exhibit",
+    "open": "Open this exhibit",
+    "toolkit": "The skills below as 3D objects",
+    "ring": "A turning ring of event photos",
+    "monogram": "The initials HN in gold"
   }
 }

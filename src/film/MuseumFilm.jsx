@@ -34,7 +34,7 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
 
   useEffect(() => {
     const abort = new AbortController();
-    const track = createSound();
+    const track = createSound(script.show.screens.length);
     soundRef.current = track;
     const giveUp = () => { if (!abort.signal.aborted) leaveRef.current(); };
     const patience = setTimeout(giveUp, PATIENCE);

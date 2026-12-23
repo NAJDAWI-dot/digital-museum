@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { resolveAsset } from '../lib/assets';
 import './Frame.css';
 
@@ -11,6 +11,17 @@ export default function Frame({
   src, alt = '', ratio = '4 / 3', caption, onOpen, label,
   loading = 'lazy', className = '', background, children,
 }) {
+  // Under a mouse, the frame turns towards the pointer like a thing with depth.
+  const ref = useRef(null);
+  const lean = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    ref.current.style.setProperty('--lean-x', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    ref.current.style.setProperty('--lean-y', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    ref.current.classList.add('is-leaning');
+  };
+  const settle = () => ref.current.classList.remove('is-leaning');
+
   const picture = (
     <span className="frame-window" style={{ aspectRatio: ratio, background: src ? undefined : background }}>
       {src && <img className="frame-img" src={resolveAsset(src)} alt={alt} loading={loading} decoding="async" />}
@@ -18,7 +29,7 @@ export default function Frame({
     </span>
   );
   return (
-    <figure className={`frame ${className}`.trim()}>
+    <figure ref={ref} className={`frame ${className}`.trim()} onPointerMove={lean} onPointerLeave={settle}>
       {onOpen ? (
         <button type="button" className="frame-mat frame-open" onClick={onOpen} data-cursor-label={label}>
           {picture}

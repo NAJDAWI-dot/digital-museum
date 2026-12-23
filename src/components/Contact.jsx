@@ -7,6 +7,8 @@ import { useMuseum } from '../context/MuseumContext';
 import { getCount, incrementCount } from '../utils/counterApi';
 import Magnetic from './anim/Magnetic';
 import SlidingNumber from './anim/SlidingNumber';
+import Stage3D from '../stage/Stage3D';
+import { has3D } from '../stage/gate';
 import './Contact.css';
 
 const CV_COUNTER_KEY = 'cv-downloads';
@@ -74,9 +76,11 @@ export default function Contact() {
             )}
           </div>
 
-          <div className="contact-visual">
-            <div className="contact-circle"></div>
-            <div className="contact-circle-inner"></div>
+          <div className={`contact-visual ${has3D() ? 'contact-visual--stage' : ''}`}>
+            <Stage3D
+              name="monogram" drag label={t('stage.monogram')}
+              fallback={<><div className="contact-circle"></div><div className="contact-circle-inner"></div></>}
+            />
           </div>
         </motion.div>
       </div>

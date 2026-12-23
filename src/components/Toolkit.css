@@ -61,3 +61,10 @@
   .toolkit-skill { grid-template-columns: 1fr; gap: 0.1rem; }
   .toolkit-proof-link { min-height: 40px; }
 }
+
+/* The skills as objects on a bench, above their labels. */
+.toolkit-bench { height: clamp(300px, 36vw, 480px); margin-bottom: 2.5rem; }
+.toolkit-skill { transition: background-color 0.4s ease; }
+.toolkit-skill.is-picked { background-color: rgba(201, 169, 110, 0.09); box-shadow: 0 0 0 0.6rem rgba(201, 169, 110, 0.09); }
+.toolkit-skill.is-picked .toolkit-skill-name { color: var(--gold); }
+@media (max-width: 768px) { .toolkit-bench { height: 400px; } }

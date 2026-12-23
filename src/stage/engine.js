@@ -1,0 +1,290 @@
+// The 3D in the museum's own pages. One graphics context draws every exhibit in
+// turn and copies each picture onto that exhibit's own canvas, so the page can
+// hold as many as it likes. Only what is on screen is drawn, and the resolution
+// drops by itself on machines that can't keep up.
+import * as THREE from 'three';
+import { studio } from '../film/studio';
+import { loadModel, loadRobot } from '../film/robot';
+import { resolveAsset } from '../lib/assets';
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let shared;
+export const engine = () => (shared ??= createEngine());
+
+function createEngine() {
+  const lite = matchMedia('(pointer: coarse), (max-width: 820px)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setScissorTest(true);
+  const buffer = renderer.domElement;
+  const environment = studio(renderer);
+  const views = new Set();
+  let sharp = Math.min(devicePixelRatio, lite ? 1.5 : 1.75),
+    raf = 0,
+    last = 0,
+    slow = 0,
+    frames = 0,
+    lost = false;
+
+  // ---------- things exhibits share ----------
+  const once = (make) => {
+    let made;
+    return () => (made ??= make().catch((e) => ((made = undefined), Promise.reject(e))));
+  };
+  // There is one robot; each exhibit borrows it for the moment it is drawn.
+  const keep = (o) => (o.traverse((m) => (m.userData.shared = true)), o);
+  const robot = once(async () => {
+    const bot = await loadRobot();
+    keep(bot.root);
+    return bot;
+  });
+  const vaccine = once(async () => {
+    const blue = new THREE.MeshStandardMaterial({ color: 0x1f56c4, roughness: 0.42 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.5 });
+    const box = new THREE.Group();
+    box.add(...(await loadModel('film/vaccine.glb', undefined, (n) => (n === 'v0' ? blue : black))));
+    const at = new THREE.Box3().setFromObject(box),
+      mid = at.getCenter(new THREE.Vector3());
+    box.children.forEach((m) => m.position.sub(new THREE.Vector3(mid.x, at.min.y, mid.z)));
+    const holder = new THREE.Group();
+    holder.add(box);
+    box.scale.setScalar(2.2 / Math.max(at.max.x - at.min.x, at.max.z - at.min.z));
+    return keep(holder);
+  });
+  const pictures = new Map();
+  // Photos are full size on disk; a print in the scene needs far less.
+  function picture(src, most = lite ? 384 : 640) {
+    const key = `${src}@${most}`;
+    if (!pictures.has(key))
+      pictures.set(
+        key,
+        (async () => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.src = resolveAsset(src);
+          await img.decode();
+          const k = Math.min(1, most / Math.max(img.width, img.height)),
+            c = document.createElement('canvas');
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const t = new THREE.CanvasTexture(c);
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 4;
+          return t;
+        })(),
+      );
+    return pictures.get(key);
+  }
+  const kit = { lite, calm, robot, vaccine, picture };
+
+  // ---------- drawing ----------
+  const ray = new THREE.Raycaster();
+  const point = new THREE.Vector2();
+  function hitTest(v) {
+    if (!v.scene?.targets?.length) return null;
+    ray.setFromCamera(point.set(v.pointer.x, v.pointer.y), v.scene.camera);
+    let o = ray.intersectObjects(v.scene.targets, true)[0]?.object;
+    while (o && o.userData.pick === undefined) o = o.parent;
+    return o ? o.userData.pick : null;
+  }
+
+  function draw(v, dt, now) {
+    const r = v.canvas.getBoundingClientRect();
+    if (!r.width || r.bottom < -40 || r.top > innerHeight + 40) return;
+    const w = Math.max(2, Math.round(r.width * sharp)),
+      h = Math.max(2, Math.round(r.height * sharp));
+    if (v.canvas.width !== w || v.canvas.height !== h) Object.assign(v.canvas, { width: w, height: h });
+    if (buffer.width < w || buffer.height < h) renderer.setSize(Math.max(buffer.width, w), Math.max(buffer.height, h), false);
+
+    const s = v.state;
+    Object.assign(s, { w: r.width, h: r.height, aspect: r.width / r.height, dt, t: calm ? 0 : now });
+    // 0 as its top edge enters the screen, 1 as its bottom edge leaves.
+    s.seen = calm ? 0.5 : clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1);
+    // 0 until its top edge leaves the screen, 1 once all of it has.
+    s.past = calm ? 0 : clamp(-r.top / r.height, 0, 1);
+    const near = v.pointer.inside && !calm ? 1 : 0,
+      soft = 1 - Math.exp(-dt * 6);
+    s.px += (v.pointer.x * near - s.px) * soft;
+    s.py += (v.pointer.y * near - s.py) * soft;
+    if (!v.drag) {
+      s.turn += v.spin * dt;
+      v.spin *= Math.exp(-dt * 3.2);
+    }
+    s.held = Boolean(v.drag);
+
+    const { scene, camera } = v.scene;
+    camera.aspect = s.aspect;
+    v.scene.pose(s);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    renderer.toneMappingExposure = v.scene.exposure ?? 1.05;
+    renderer.setViewport(0, 0, w, h);
+    renderer.setScissor(0, 0, w, h);
+    renderer.render(scene, camera);
+    v.paint.globalCompositeOperation = 'copy';
+    v.paint.drawImage(buffer, 0, buffer.height - h, w, h, 0, 0, w, h);
+    if (!v.shown) {
+      v.shown = true;
+      v.on.ready?.();
+    }
+    if (v.pointer.moved) {
+      v.pointer.moved = false;
+      v.canvas.style.cursor = hitTest(v) !== null ? 'pointer' : v.on.drag ? 'grab' : '';
+    }
+  }
+
+  // The museum is out of sight behind the film or an open exhibit.
+  const covered = () => document.hidden || document.querySelector('.site-wrapper[inert], .exhibit-room');
+  let hidden = false;
+  function frame(ms) {
+    raf = 0;
+    const live = [...views].filter((v) => v.near && v.scene && !v.failed);
+    if (!live.length || lost) return;
+    raf = requestAnimationFrame(frame);
+    const gap = (ms - last) / 1000;
+    last = ms;
+    if (frames++ % 12 === 0) hidden = covered();
+    if (hidden) return;
+    if (frames > 30 && gap > 0.034 && gap < 0.5) {
+      if (++slow > 40) {
+        slow = 0;
+        sharp = Math.max(0.6, sharp * 0.8);
+      }
+    } else slow = Math.max(0, slow - 1);
+    const dt = clamp(gap || 0.016, 0.001, 0.1);
+    for (const v of live) {
+      try {
+        draw(v, dt, ms / 1000);
+      } catch (error) {
+        v.failed = true;
+        console.warn('A 3D exhibit stopped:', error);
+        v.on.fail?.();
+      }
+    }
+  }
+  const wake = () => {
+    if (!raf) {
+      frames = 0;
+      raf = requestAnimationFrame(frame);
+    }
+  };
+  buffer.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    lost = true;
+  });
+  buffer.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    wake();
+  });
+
+  // Builds a little ahead of the visitor, one exhibit at a time.
+  let queue = Promise.resolve();
+  function build(v) {
+    if (v.asked) return;
+    v.asked = true;
+    queue = queue.then(async () => {
+      if (!views.has(v)) return;
+      try {
+        const scene = await v.make(kit);
+        scene.scene.environment ??= environment;
+        renderer.compile(scene.scene, scene.camera);
+        v.scene = scene;
+        wake();
+      } catch (error) {
+        v.failed = true;
+        console.warn('A 3D exhibit could not be built:', error);
+        v.on.fail?.();
+      }
+    });
+  }
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const v = e.target.stageView;
+        if (!v) continue;
+        v.near = e.isIntersecting;
+        if (v.near) build(v);
+      }
+      wake();
+    },
+    { rootMargin: '70% 0px' },
+  );
+
+  /**
+   * Puts an exhibit on a canvas.
+   * @param make  async (kit) => { scene, camera, pose(state), targets?, exposure? }
+   * @param on    { ready, fail, pick(id), drag: may be turned by hand }
+   * @returns     { state, remove, nudge }
+   */
+  function add(canvas, make, on = {}) {
+    const v = {
+      canvas,
+      make,
+      on,
+      paint: canvas.getContext('2d'),
+      state: { px: 0, py: 0, turn: 0, seen: 0, held: false },
+      pointer: { x: 0, y: 0, inside: false, moved: false },
+      spin: 0,
+      drag: null,
+    };
+    canvas.stageView = v;
+    views.add(v);
+    watch.observe(canvas);
+    const off = new AbortController();
+    const listen = (type, fn) => canvas.addEventListener(type, fn, { signal: off.signal });
+    const aim = (e) => {
+      const r = canvas.getBoundingClientRect();
+      v.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      v.pointer.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+      return r;
+    };
+    listen('pointermove', (e) => {
+      const r = aim(e);
+      Object.assign(v.pointer, { inside: e.pointerType === 'mouse', moved: true });
+      if (!v.drag) return;
+      const step = (e.clientX - v.drag.x) / r.width,
+        gap = Math.max(8, e.timeStamp - v.drag.at) / 1000;
+      v.drag.far += Math.abs(e.clientX - v.drag.x);
+      Object.assign(v.drag, { x: e.clientX, at: e.timeStamp });
+      if (on.drag) {
+        v.state.turn += step;
+        v.spin = v.spin * 0.6 + clamp(step / gap, -1.6, 1.6) * 0.4;
+      }
+    });
+    listen('pointerleave', () => (v.pointer.inside = false));
+    listen('pointerdown', (e) => {
+      if (e.button) return;
+      aim(e);
+      v.drag = { x: e.clientX, at: e.timeStamp, far: 0 };
+      v.spin = 0;
+      if (on.drag) canvas.setPointerCapture(e.pointerId);
+    });
+    listen('pointerup', (e) => {
+      const drag = v.drag;
+      v.drag = null;
+      if (!drag) return;
+      if (e.timeStamp - drag.at > 90) v.spin = 0;
+      if (drag.far < 6 && on.pick) {
+        aim(e);
+        const id = hitTest(v);
+        if (id !== null) on.pick(id);
+      }
+    });
+    listen('pointercancel', () => (v.drag = null));
+    return {
+      state: v.state,
+      nudge: (by) => (v.spin += by),
+      remove() {
+        off.abort();
+        watch.unobserve(canvas);
+        views.delete(v);
+        v.scene?.scene.traverse((o) => {
+          if (o.isMesh && !o.userData.shared) o.geometry.dispose();
+        });
+      },
+    };
+  }
+  return { add, kit };
+}

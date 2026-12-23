@@ -6,6 +6,9 @@ import { isRealLink, resolveAsset } from '../lib/assets';
 const SUMO = 'p1782930214093';
 const VACCINE = 'p1783455970646';
 
+// Who recorded what is heard; the licences ask for the first two names.
+const SOUND_BY = ['Erdie', 'HazMattt', 'hullum', 'mypantsfelldown', 'qubodup', 'EcoDTR'];
+
 const unique = (names) => {
   const seen = new Set();
   return names.map((n) => (n || '').trim()).filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
@@ -75,6 +78,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
       { head: t('film.credits.with'), names: unique(projects.flatMap((p) => (p.collaborators || []).map((c) => c.name))) },
       { head: t('film.credits.guided'), names: unique(projects.map((p) => p.instructor?.name)) },
       { head: t('film.credits.events'), names: unique(volunteering.map((v) => v.eventTitle)) },
+      { head: t('film.credits.sound'), names: SOUND_BY },
     ].filter((c) => c.names.length),
     links: [
       settings?.email && { key: 'email', href: `mailto:${settings.email}` },

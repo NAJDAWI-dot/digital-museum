@@ -7,6 +7,7 @@ import Frame from './Frame';
 import GalleryWall from './GalleryWall';
 import BrassPlaque from './BrassPlaque';
 import ShimmeringText from './anim/ShimmeringText';
+import Stage3D from '../stage/Stage3D';
 import './Volunteering.css';
 
 /* "2025 - Present" → "2025" for the engraved ghost numeral. */
@@ -29,6 +30,9 @@ export default function Volunteering() {
 
   if (!volunteering || volunteering.length === 0) return null;
 
+  // Every event's first photo, then second looks, for the turning ring.
+  const seen = [0, 1, 2].flatMap(n => volunteering.filter(v => v.photos?.[n]).map(v => ({ v, n })));
+
   // Entries are stored newest-first, so the first three are the latest.
   const visible = showAll ? volunteering : volunteering.slice(0, VISIBLE_DEFAULT);
   const hiddenCount = volunteering.length - VISIBLE_DEFAULT;
@@ -46,6 +50,13 @@ export default function Volunteering() {
           </span>
         </header>
         <div className="animated-rule vol-rule"></div>
+
+        {seen.length > 3 && (
+          <Stage3D
+            name="ring" data={{ photos: seen.map(({ v, n }) => v.photos[n]) }} drag className="vol-ring" label={t('stage.ring')}
+            onPick={(i) => { const { v, n } = seen[i]; setLightbox({ photos: v.photos, idx: n, title: v.eventTitle || v.title }); }}
+          />
+        )}
 
         <ul className="vol-wall">
           {visible.map((item, i) => (

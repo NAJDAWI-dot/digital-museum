@@ -1,5 +1,5 @@
-// Behaviour checks for the museum: the night gallery, exhibit rooms and the
-// opening film (film-*).
+// Behaviour checks for the museum: the night gallery, exhibit rooms, the
+// opening film (film-*) and the 3D in the museum itself (stage-*).
 //
 //   npm run build && npx vite preview --port 4173 --strictPort &
 //   node scripts/night-check.mjs smoke nightwall …   (no names = every check)
@@ -27,10 +27,10 @@ function makeCtx(browser, errors) {
   const ctx = {
     page: null,
     expect(cond, message) { if (!cond) throw new CheckFailed(message); },
-    async open(lang = 'en', { mobile = false, reduced = false, hash = '', film = false, prepare } = {}) {
+    async open(lang = 'en', { mobile = false, reduced = false, hash = '', film = false, stage = false, prepare } = {}) {
       const context = await browser.newContext({
         // The film is drawn in software here, so its checks use a smaller window.
-        viewport: mobile ? { width: 390, height: 844 } : film ? { width: 960, height: 600 } : { width: 1440, height: 900 },
+        viewport: mobile ? { width: 390, height: 844 } : film || stage ? { width: 960, height: 600 } : { width: 1440, height: 900 },
         hasTouch: mobile,
         isMobile: mobile,
         reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -41,11 +41,11 @@ function makeCtx(browser, errors) {
       await context.route(/counterapi|goatcounter|supabase\.co|challenges\.cloudflare/, r => r.abort());
       // Every other check starts in the museum itself. Film checks pretend this
       // machine has a graphics card, because the film stays shut without one.
-      if (film) await context.addInitScript(() => {
+      if (film || stage) await context.addInitScript(() => {
         const get = WebGL2RenderingContext.prototype.getParameter;
         WebGL2RenderingContext.prototype.getParameter = function (name) { return name === 0x9246 ? 'Some graphics card' : get.call(this, name); };
       });
-      else await context.addInitScript(() => { try { sessionStorage.setItem('museum_film_seen', '1'); } catch { /* ignore */ } });
+      if (!film) await context.addInitScript(() => { try { sessionStorage.setItem('museum_film_seen', '1'); } catch { /* ignore */ } });
       if (prepare) await prepare(context);
       const page = await context.newPage();
       page.setDefaultTimeout(10_000);
@@ -351,6 +351,26 @@ const CHECKS = {
     ctx.expect(wide <= 0, `the film is ${wide}px too wide on a phone`);
   },
 
+  // Silent, and nothing downloaded, until the visitor asks for sound.
+  async 'film-sound'(ctx) {
+    const clips = [];
+    const page = await openFilm(ctx, 'en', { prepare: c => {
+      c.on('response', r => { if (/film\/sound\/.*\.mp3/.test(r.url())) clips.push(r.status()); });
+      return c.addInitScript(() => {
+        const Real = window.AudioContext;
+        window.AudioContext = class extends Real { constructor(...a) { super(...a); window.__audio = this; } };
+      });
+    } });
+    ctx.expect(clips.length === 0 && !await page.evaluate(() => window.__audio), 'sound was loaded before anyone asked for it');
+    await page.locator('.film-sound').click();
+    await page.waitForFunction(() => window.__audio?.state === 'running');
+    await page.waitForTimeout(2500);
+    ctx.expect(clips.length >= 20 && clips.every(c => c < 400), `the recordings did not all load (${clips.join()})`);
+    await seek(page, 0.6);
+    await page.locator('.film-skip').click();
+    await page.waitForFunction(() => window.__audio.state === 'closed');
+  },
+
   async 'film-calm'(ctx) {
     const page = await ctx.open('en', { reduced: true });
     await page.locator('.hero-film').click();
@@ -358,7 +378,110 @@ const CHECKS = {
     ctx.expect(await page.locator('.film-play').count() === 0, 'a reduced-motion visitor is offered autoplay');
     ctx.expect(Number(await page.locator('.film-seek').inputValue()) === 0, 'the film moved by itself');
   },
+
+  // Every 3D exhibit draws something, and none of them widens the page.
+  async 'stage-draws'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    for (const sel of ['.hero-stage', '.room-door', '.showroom-stage']) await drawn(ctx, page, sel);
+    ctx.expect(await page.locator('.hero-portrait-frame').count() === 0, 'the monogram is still there next to the robot');
+    await noOverflow(ctx, page);
+  },
+
+  async 'stage-draws-more'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    for (const sel of ['.toolkit-bench', '.timeline-driver', '.vol-ring', '.contact-visual']) await drawn(ctx, page, sel);
+  },
+
+  // Step along the showroom, then walk into the exhibit in front.
+  async 'stage-showroom'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await drawn(ctx, page, '.showroom-stage');
+    const title = page.locator('.showroom-title');
+    const first = await title.textContent();
+    await page.locator('.showroom-step').last().click();
+    ctx.expect(await title.textContent() !== first, 'the next button did not move the showroom');
+    await page.locator('.showroom-step').first().click();
+    ctx.expect(await title.textContent() === first, 'the previous button did not move back');
+    const box = await page.locator('.showroom-stage canvas').boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.7, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.2, y, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(4000); // let it come to rest; drawing is slow here
+    const now = await title.textContent();
+    ctx.expect(now !== first, 'dragging did not move the showroom');
+    await page.mouse.click(box.x + box.width / 2, y);
+    await page.locator('.exhibit-room').waitFor({ timeout: 5000 });
+    ctx.expect((await page.locator('.exhibit-room').textContent()).includes(now), `clicking the middle exhibit did not open ${now}`);
+  },
+
+  // A photo in the ring opens the gallery wall.
+  async 'stage-ring'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await drawn(ctx, page, '.vol-ring');
+    const box = await page.locator('.vol-ring').boundingBox();
+    for (const x of [0.5, 0.42, 0.58, 0.35, 0.65]) {
+      await page.mouse.click(box.x + box.width * x, box.y + box.height * 0.5);
+      await page.waitForTimeout(400);
+      if (await page.locator('.gallery-wall').count()) return;
+    }
+    ctx.expect(false, 'no photo in the ring could be opened');
+  },
+
+  // Without a graphics card, or with data saver on, the museum has no canvases.
+  async 'stage-without'(ctx) {
+    const plain = await ctx.open('en');
+    ctx.expect(await plain.locator('.stage3d, .showroom, .room-door').count() === 0, '3D was offered without a graphics card');
+    ctx.expect(await plain.locator('.hero-portrait-frame').count() === 1, 'the monogram is missing');
+    ctx.expect(await plain.locator('.room-rule').count() === 3, 'the room rules are missing');
+    const saver = await ctx.open('en', { stage: true, prepare: c => c.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } })) });
+    ctx.expect(await saver.locator('.stage3d').count() === 0, '3D was offered to a visitor saving data');
+  },
+
+  // If the robot can't be downloaded, the rest of the museum still works.
+  async 'stage-broken'(ctx) {
+    const page = await ctx.open('en', { stage: true, prepare: c => c.route(/\.glb/, r => r.abort()) });
+    await page.locator('.hero-stage canvas').waitFor({ state: 'detached', timeout: 20_000 });
+    await drawn(ctx, page, '.contact-visual');
+  },
+
+  // Reduced motion: the exhibits are there, and hold still.
+  async 'stage-calm'(ctx) {
+    const page = await ctx.open('en', { stage: true, reduced: true });
+    await drawn(ctx, page, '.contact-visual');
+    const look = () => page.evaluate(() => document.querySelector('.contact-visual canvas').toDataURL());
+    const a = await look();
+    await page.waitForTimeout(1200);
+    ctx.expect(await look() === a, 'the initials moved for a reduced-motion visitor');
+  },
+
+  async 'stage-phone'(ctx) {
+    const page = await ctx.open('ar', { stage: true, mobile: true });
+    for (const sel of ['.hero-stage', '.showroom-stage', '.toolkit-bench']) await drawn(ctx, page, sel);
+    await noOverflow(ctx, page);
+    ctx.expect((await page.locator('.showroom-open').textContent()).trim() === 'افتح هذا المعروض', 'the showroom is not in Arabic');
+  },
 };
+
+// Scrolls to a 3D exhibit and waits until its canvas holds a picture.
+async function drawn(ctx, page, sel) {
+  await centre(page, sel);
+  const canvas = page.locator(`canvas${sel}.is-ready, ${sel} canvas.is-ready`).first();
+  await canvas.waitFor({ timeout: 25_000 }).catch(() => ctx.expect(false, `${sel} never drew`));
+  await page.waitForTimeout(1200);
+  const lit = await canvas.evaluate(el => {
+    const { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] + data[i + 1] + data[i + 2] > 120) n++;
+    return n / (data.length / 4);
+  });
+  ctx.expect(lit > 0.01, `${sel} is empty (${(lit * 100).toFixed(2)}% lit)`);
+}
+async function noOverflow(ctx, page) {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ctx.expect(wide <= 0, `the page is ${wide}px too wide`);
+}
 
 async function openFilm(ctx, lang, options = {}) {
   const page = await ctx.open(lang, { ...options, film: true });

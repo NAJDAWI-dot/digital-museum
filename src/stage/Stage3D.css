@@ -1,0 +1,12 @@
+.stage3d {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-smooth);
+}
+.stage3d.is-ready { opacity: 1; }
+/* Sideways drags turn the exhibit; up and down still scrolls the page. */
+.stage3d--drag { touch-action: pan-y; cursor: grab; }
+.stage3d--drag:active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .stage3d { transition: none; } }

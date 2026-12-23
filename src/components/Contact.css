@@ -52,6 +52,7 @@
 }
 
 .contact-btn {
+  display: inline-block;
   padding: 1rem 2rem;
   border-radius: 4px;
   text-decoration: none;
@@ -141,3 +142,6 @@
     display: none;
   }
 }
+
+.contact-visual--stage { height: 380px; margin: -2rem; }
+@media (max-width: 768px) { .contact-visual--stage { display: flex; order: -1; height: 260px; margin: -1rem -1rem -2rem; } }

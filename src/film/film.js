@@ -8,6 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { loadModel, loadRobot, buildRival } from './robot';
+import { studio } from './studio';
 import { buildHall, glowTex } from './hall';
 import { HEADING, RING, SCENES, SECONDS, cameraAt, rivalAt, robotAt, screenSpan, stillsFor, toFilm, toScroll } from './cut';
 
@@ -22,7 +23,7 @@ const LEFT_TAGS = ['blade', 'brain'],
  * @param show    { frames, screens, prints } to hang in the museum
  * @param calm    hold still frames instead of moving the camera
  * @param rtl     captions sit on the right, so subjects move left
- * @param on      { progress(0..1), playing(bool), frame({ p, dt, whir }) }
+ * @param on      { progress(0..1), playing(bool), frame({ p, whir, skid, apart, camera, calm }) for the soundtrack }
  * @returns       { start, play, pause, toggle, seek, hold, destroy }; hold freezes the picture
  */
 export async function createFilm({ root, show, calm, rtl, signal, on }) {
@@ -67,29 +68,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    // Reflections for the metal: a black studio with a few long soft lights.
-    {
-      const s = new THREE.Scene(),
-        l = (w, h, x, y, z, c, i) => {
-          const o = new THREE.Mesh(
-            new THREE.PlaneGeometry(w, h),
-            new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }),
-          );
-          o.position.set(x, y, z);
-          o.lookAt(0, 0, 0);
-          s.add(o);
-        };
-      s.background = new THREE.Color(0x050403);
-      l(5, 2, 0, 9, 1, 0xfff0d8, 9);
-      l(1, 8, -8, 3, 3, 0xffe6cc, 4.5);
-      l(1, 8, 8, 3, -4, 0xbfd4ff, 5);
-      l(10, 0.5, 0, 3, 10, 0xffe0b0, 2.4);
-      l(12, 3, 0, 4, -10, 0x9fb4d8, 0.9);
-      l(3, 1.2, -6, 7, -6, 0xffe6c4, 4);
-      const g = new THREE.PMREMGenerator(renderer);
-      scene.environment = g.fromScene(s, 0.02).texture;
-      g.dispose();
-    }
+    scene.environment = studio(renderer);
 
     // Pictures come from the site's own files at full size; the film needs far less.
     const most = lite ? 768 : 1280;
@@ -439,7 +418,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
         roll.style.transform = `translateY(${lerp(H * 0.8, -roll.offsetHeight, clamp((read - 1.515) / 0.15, 0, 1)).toFixed(1)}px)`;
       reveal(end, ss(read, 1.668, 1.685));
       end.inert = read < 1.675;
-      return wheels;
+      return { wheels, spin: r.spin, apart };
     }
 
     // ---------- playhead ----------
@@ -451,6 +430,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
       playing = false,
       born = 0,
       last = 0,
+      skid = 0,
       slow = 0,
       frames = 0,
       wheel = 0,
@@ -513,8 +493,18 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
       const at = toFilm(p),
         turned = pose(at, calm ? read : at, now / 1000, (now - born) / 1000);
       composer.render();
-      on.frame({ p: at, whir: calm ? 0 : Math.abs(turned - wheel) / dt });
-      wheel = turned;
+      // Each side of the robot turns by the roll, plus or minus the spin.
+      const spun = Math.abs(turned.spin - skid) / dt;
+      on.frame({
+        p: at,
+        whir: calm ? 0 : Math.abs(turned.wheels - wheel) / dt + spun,
+        skid: calm ? 0 : spun,
+        apart: turned.apart,
+        camera,
+        calm,
+      });
+      wheel = turned.wheels;
+      skid = turned.spin;
     }
     undo.push(() => cancelAnimationFrame(raf));
 

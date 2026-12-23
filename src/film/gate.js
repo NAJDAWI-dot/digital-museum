@@ -9,7 +9,7 @@ export const prefersCalm = () => window.matchMedia('(prefers-reduced-motion: red
 // smooth: also insist on a real graphics card. Browsers can draw 3D without
 // one, at a frame or two a second, and don't always admit it when asked.
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-function hasGraphics(smooth) {
+export function hasGraphics(smooth) {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: smooth });
     if (!gl) return false;

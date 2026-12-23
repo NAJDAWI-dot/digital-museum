@@ -1,9 +1,10 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { lightsUp } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { buildToolkit } from '../data/skills';
+import Stage3D from '../stage/Stage3D';
 import './Toolkit.css';
 
 /* The toolkit — skills shown as proof. Each skill is an engraved label with
@@ -14,6 +15,12 @@ export default function Toolkit() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
   const groups = useMemo(() => buildToolkit(projects), [projects]);
+
+  // The object on the bench and its label in the list light up together.
+  const live = useRef({ hot: null });
+  const [picked, setPicked] = useState(null);
+  const light = (label) => { live.current.hot = label; };
+  const labels = groups.flatMap(g => g.skills.map(s => s.label));
 
   if (groups.length === 0) return null;
 
@@ -26,6 +33,11 @@ export default function Toolkit() {
         </header>
         <div className="animated-rule toolkit-rule"></div>
 
+        <Stage3D
+          key={labels.join()} name="toolkit" data={{ labels }} live={live} drag className="toolkit-bench" label={t('stage.toolkit')}
+          onPick={(label) => { const next = label === picked ? null : label; setPicked(next); light(next); }}
+        />
+
         <div className="toolkit-groups">
           {groups.map((g, gi) => (
             <motion.div
@@ -36,7 +48,12 @@ export default function Toolkit() {
               <h3 className="toolkit-group-title mono">{t(`toolkit.groups.${g.id}`)}</h3>
               <ul className="toolkit-list">
                 {g.skills.map(s => (
-                  <li key={s.label} className="toolkit-skill">
+                  <li
+                    key={s.label}
+                    className={`toolkit-skill ${picked === s.label ? 'is-picked' : ''}`}
+                    onMouseEnter={() => light(s.label)} onMouseLeave={() => light(picked)}
+                    onFocus={() => light(s.label)} onBlur={() => light(picked)}
+                  >
                     <span className="toolkit-skill-name serif">{s.label}</span>
                     <span className="toolkit-proof">
                       {s.projects.map(p => (

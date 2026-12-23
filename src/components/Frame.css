@@ -66,3 +66,24 @@ button.frame-mat { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .frame-mat, .frame-window::after, .frame-img { transition: none; }
 }
+
+/* Depth: the frame leans to the pointer, the picture sits back in its mat, and
+   a sheen crosses the glass. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .frame-mat { transition: box-shadow 0.5s var(--ease-smooth), transform 0.7s var(--ease-smooth); }
+  .frame.is-leaning .frame-mat {
+    transform: perspective(900px) rotateY(calc(var(--lean-x) * 17deg)) rotateX(calc(var(--lean-y) * -13deg)) scale(1.02);
+    transition: box-shadow 0.5s var(--ease-smooth), transform 0.14s linear;
+  }
+  .frame-img { transform: scale(1.05); transition: filter 0.6s var(--ease-smooth), transform 0.7s var(--ease-smooth); }
+  .frame.is-leaning .frame-img {
+    transform: scale(1.05) translate(calc(var(--lean-x) * -2.6%), calc(var(--lean-y) * -2.6%));
+    transition: filter 0.6s var(--ease-smooth), transform 0.14s linear;
+  }
+  .frame-window::before {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+    background: linear-gradient(115deg, transparent 32%, rgba(255, 244, 220, 0.2) 48%, transparent 62%) calc(50% - var(--lean-x, 0) * 120%) 0 / 240% 100% no-repeat;
+    transition: opacity 0.4s ease;
+  }
+  .frame.is-leaning .frame-window::before { opacity: 1; }
+}
