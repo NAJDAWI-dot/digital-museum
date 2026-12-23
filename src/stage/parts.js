@@ -53,6 +53,26 @@ export function words(text, { size = 120, color = '#e6cf9f', w = 256, h = 256, f
   });
 }
 
+// The curator's initials on dark board, for a frame still waiting for its photo.
+export const initials = () => {
+  const t = card(512, 640, (g, w, h) => {
+    const r = g.createRadialGradient(w / 2, h * 0.4, 20, w / 2, h / 2, h * 0.7);
+    r.addColorStop(0, '#3a2f20');
+    r.addColorStop(1, '#12100d');
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(201,169,110,.5)';
+    g.lineWidth = 2;
+    g.strokeRect(34, 34, w - 68, h - 68);
+    g.fillStyle = '#e6cf9f';
+    g.font = '300 230px "Cormorant Garamond", Georgia, serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('HN', w / 2, h / 2 + 10);
+  });
+  return t;
+};
+
 let soft;
 export const softSpot = () =>
   (soft ??= card(128, 128, (g) => {
@@ -119,6 +139,24 @@ export const pillar = () =>
 const face = (texture, w, h, lit = 0.9) =>
   mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(lit, lit, lit) }));
 const ratio = (t) => t.image.width / t.image.height;
+
+const cogs = {};
+// A clock wheel with `n` teeth; wheels of different sizes mesh.
+export function gear(n) {
+  if (cogs[n]) return cogs[n];
+  const shape = new THREE.Shape(),
+    r = n * 0.068;
+  for (let i = 0; i < n * 4; i++) {
+    const a = ((i + 0.5) / (n * 4)) * Math.PI * 2,
+      k = i % 4 < 2 ? r + 0.1 : r - 0.08;
+    shape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k);
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    shape.holes.push(new THREE.Path().absarc(Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58, r * 0.2, 0, Math.PI * 2));
+  }
+  return (cogs[n] = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1, curveSegments: 12 }));
+}
 
 // A picture in a deep gilt frame, `size` along its longer side.
 export function framed(texture, size = 1.6) {

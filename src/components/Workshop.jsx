@@ -4,6 +4,7 @@ import { lightsUp } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { isRealLink } from '../lib/assets';
+import Crest from './Crest';
 import './Workshop.css';
 
 const SHOWN = 6;
@@ -76,6 +77,7 @@ export default function Workshop() {
       <div className="container">
         <header className="workshop-header">
           <div>
+            <Crest sign="code" />
             <h2 className="workshop-title serif">{t('workshop.title')}</h2>
             <p className="workshop-subtitle mono">{t('workshop.subtitle')}</p>
           </div>

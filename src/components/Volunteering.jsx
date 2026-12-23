@@ -8,6 +8,7 @@ import GalleryWall from './GalleryWall';
 import BrassPlaque from './BrassPlaque';
 import ShimmeringText from './anim/ShimmeringText';
 import Stage3D from '../stage/Stage3D';
+import Crest from './Crest';
 import './Volunteering.css';
 
 /* "2025 - Present" → "2025" for the engraved ghost numeral. */
@@ -42,6 +43,7 @@ export default function Volunteering() {
       <div className="container">
         <header className="vol-header">
           <div>
+            <Crest sign="hands" />
             <h2 className="vol-title serif">{t('vol.title')}</h2>
             <p className="vol-subtitle mono"><ShimmeringText text={t('vol.subtitle')} /> <BrassPlaque id={4} /></p>
           </div>

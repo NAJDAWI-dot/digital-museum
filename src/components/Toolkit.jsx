@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useMuseum } from '../context/MuseumContext';
 import { buildToolkit } from '../data/skills';
 import Stage3D from '../stage/Stage3D';
+import Crest from './Crest';
 import './Toolkit.css';
 
 /* The toolkit — skills shown as proof. Each skill is an engraved label with
@@ -28,6 +29,7 @@ export default function Toolkit() {
     <section id="toolkit" className="toolkit-section" data-light="soft" ref={ref}>
       <div className="container">
         <header className="toolkit-header">
+          <Crest sign="gear" />
           <h2 className="toolkit-title serif">{t('toolkit.title')}</h2>
           <p className="toolkit-subtitle mono">{t('toolkit.subtitle')}</p>
         </header>

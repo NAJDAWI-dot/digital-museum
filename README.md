@@ -18,6 +18,10 @@ trackpad a faint torch follows the pointer.
   plays by itself, scrolling takes over the camera, and Skip goes straight to
   the museum. "Watch the film" in the hero plays it again. The speaker button
   turns on its sound: real recordings, placed where they happen on screen.
+- **The tower** (`src/stage/tower.js`): the museum is one tall round tower, and
+  the page's background sinks through it as you scroll. It brightens while you
+  move and dims when you stop to read. A **lift** at the side (a dial on phones)
+  shows the room you are in and rides to any other.
 - **3D throughout** (`src/stage/`): the robot on a plinth you can turn, vaulted
   doorways between rooms, a showroom of every exhibit, the toolkit as objects,
   a robot that drives down the timeline, a ring of event photos, and the

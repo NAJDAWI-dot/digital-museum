@@ -93,8 +93,17 @@ function createEngine() {
   function draw(v, dt, now) {
     const r = v.canvas.getBoundingClientRect();
     if (!r.width || r.bottom < -40 || r.top > innerHeight + 40) return;
-    const w = Math.max(2, Math.round(r.width * sharp)),
-      h = Math.max(2, Math.round(r.height * sharp));
+    // The backdrop is soft and dim, so it can be drawn coarser, and less often
+    // while the page stands still.
+    if (v.on.backdrop) {
+      const still = v.scrolled === scrollY && now - v.drawn < 0.045;
+      if (still) return;
+      dt = clamp(now - (v.drawn ?? now), 0.001, 0.1);
+      Object.assign(v, { scrolled: scrollY, drawn: now });
+    }
+    const fine = sharp * (v.on.backdrop ? 0.62 : 1),
+      w = Math.max(2, Math.round(r.width * fine)),
+      h = Math.max(2, Math.round(r.height * fine));
     if (v.canvas.width !== w || v.canvas.height !== h) Object.assign(v.canvas, { width: w, height: h });
     if (buffer.width < w || buffer.height < h) renderer.setSize(Math.max(buffer.width, w), Math.max(buffer.height, h), false);
 
@@ -129,11 +138,18 @@ function createEngine() {
       v.shown = true;
       v.on.ready?.();
     }
-    if (v.pointer.moved) {
+    if (v.pointer.moved && !v.on.backdrop) {
       v.pointer.moved = false;
       v.canvas.style.cursor = hitTest(v) !== null ? 'pointer' : v.on.drag ? 'grab' : '';
     }
   }
+
+  const giveUpBackdrop = (live) => {
+    const v = live.find((l) => l.on.backdrop);
+    if (!v) return;
+    v.failed = true;
+    v.on.fail?.();
+  };
 
   // The museum is out of sight behind the film or an open exhibit.
   const covered = () => document.hidden || document.querySelector('.site-wrapper[inert], .exhibit-room');
@@ -150,6 +166,8 @@ function createEngine() {
     if (frames > 30 && gap > 0.034 && gap < 0.5) {
       if (++slow > 40) {
         slow = 0;
+        // Still too much at the lowest setting: give up the backdrop first.
+        if (sharp <= 0.6) giveUpBackdrop(live);
         sharp = Math.max(0.6, sharp * 0.8);
       }
     } else slow = Math.max(0, slow - 1);
@@ -215,8 +233,9 @@ function createEngine() {
   /**
    * Puts an exhibit on a canvas.
    * @param make  async (kit) => { scene, camera, pose(state), targets?, exposure? }
-   * @param on    { ready, fail, pick(id), drag: may be turned by hand }
-   * @returns     { state, remove, nudge }
+   * @param on    { ready, fail, pick(id), drag: may be turned by hand,
+   *                backdrop: fills the window behind the page }
+   * @returns     { state, remove }
    */
   function add(canvas, make, on = {}) {
     const v = {
@@ -233,7 +252,19 @@ function createEngine() {
     views.add(v);
     watch.observe(canvas);
     const off = new AbortController();
-    const listen = (type, fn) => canvas.addEventListener(type, fn, { signal: off.signal });
+    // Nothing can touch the backdrop, but it still leans with the pointer.
+    const listen = (type, fn) => (on.backdrop ? window : canvas).addEventListener(type, fn, { signal: off.signal, passive: true });
+    const handle = {
+      state: v.state,
+      remove() {
+        off.abort();
+        watch.unobserve(canvas);
+        views.delete(v);
+        v.scene?.scene.traverse((o) => {
+          if (o.isMesh && !o.userData.shared) o.geometry.dispose();
+        });
+      },
+    };
     const aim = (e) => {
       const r = canvas.getBoundingClientRect();
       v.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -253,6 +284,7 @@ function createEngine() {
         v.spin = v.spin * 0.6 + clamp(step / gap, -1.6, 1.6) * 0.4;
       }
     });
+    if (on.backdrop) return handle;
     listen('pointerleave', () => (v.pointer.inside = false));
     listen('pointerdown', (e) => {
       if (e.button) return;
@@ -273,18 +305,7 @@ function createEngine() {
       }
     });
     listen('pointercancel', () => (v.drag = null));
-    return {
-      state: v.state,
-      nudge: (by) => (v.spin += by),
-      remove() {
-        off.abort();
-        watch.unobserve(canvas);
-        views.delete(v);
-        v.scene?.scene.traverse((o) => {
-          if (o.isMesh && !o.userData.shared) o.geometry.dispose();
-        });
-      },
-    };
+    return handle;
   }
   return { add, kit };
 }

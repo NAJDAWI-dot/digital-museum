@@ -5,6 +5,7 @@ import { useMuseum } from '../context/MuseumContext';
 import Showroom from './Showroom';
 import ProjectCard from './ProjectCard';
 import BrassPlaque from './BrassPlaque';
+import Crest from './Crest';
 import './Gallery.css';
 
 export default function Gallery() {
@@ -32,6 +33,7 @@ export default function Gallery() {
         {/* Header */}
         <div className="gallery-header">
           <div className="gallery-header-left">
+            <Crest sign="arch" />
             <h2 className="gallery-title serif">
               {t('gallery.title1')}<br />
               <em>{t('gallery.title2')}</em> <BrassPlaque id={2} />

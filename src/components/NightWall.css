@@ -44,3 +44,31 @@
 @media (prefers-reduced-motion: reduce) {
   .night-wall::before { transition: none; }
 }
+
+/* The tower. Dimmest behind the middle of the page, where the words are. */
+.night-wall { overflow: hidden; }
+.night-wall .night-tower {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100vh; height: 100lvh;
+}
+.night-wall .night-tower.is-ready { opacity: 0.34; transition: opacity 1.6s var(--ease-smooth); }
+.night-wall[data-light='hero'] .night-tower.is-ready { opacity: 0.46; }
+.night-wall[data-light].is-travelling .night-tower.is-ready { opacity: 0.6; transition-duration: 0.7s; }
+.night-wall::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 58% 75% at 50% 52%, rgba(13, 13, 13, 0.62) 0%, rgba(13, 13, 13, 0.4) 55%, transparent 100%);
+}
+@media (max-width: 768px) {
+  .night-wall .night-tower.is-ready { opacity: 0.26; }
+  .night-wall[data-light].is-travelling .night-tower.is-ready { opacity: 0.44; }
+}
+
+/* Without 3D: the same arches, drawn. */
+.night-arches {
+  position: absolute; inset: 0 0 -480px 0;
+  opacity: 0.16;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='480' fill='none' stroke='%23c9a96e'%3E%3Cpath d='M60 430V190a120 120 0 0 1 240 0v240M78 430V190a102 102 0 0 1 204 0v240' stroke-width='1'/%3E%3Cpath d='M0 440h360M0 448h360M0 470h360' stroke-width='1'/%3E%3Cpath d='M15 448v22M45 448v22M75 448v22M105 448v22M135 448v22M165 448v22M195 448v22M225 448v22M255 448v22M285 448v22M315 448v22M345 448v22M0 40l12 14-12 14M360 40l-12 14 12 14' stroke-width='.8'/%3E%3C/svg%3E") 50% 0 / 360px 480px;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 34%, transparent 66%, #000);
+  mask-image: linear-gradient(90deg, #000, transparent 34%, transparent 66%, #000);
+  will-change: transform;
+}

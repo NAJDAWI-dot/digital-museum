@@ -289,5 +289,17 @@
     "toolkit": "The skills below as 3D objects",
     "ring": "A turning ring of event photos",
     "monogram": "The initials HN in gold"
+  },
+  "lift": {
+    "label": "Rooms",
+    "dial": "You are in: {{room}}. Choose a room",
+    "up": "Ride back to the top",
+    "hero": "Entrance",
+    "gallery": "The Collection",
+    "toolkit": "The Toolkit",
+    "workshop": "The Workshop",
+    "career": "The Path",
+    "volunteering": "Volunteering",
+    "contact": "Contact"
   }
 }

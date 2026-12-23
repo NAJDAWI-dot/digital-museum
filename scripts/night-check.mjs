@@ -1,5 +1,6 @@
 // Behaviour checks for the museum: the night gallery, exhibit rooms, the
-// opening film (film-*) and the 3D in the museum itself (stage-*).
+// opening film (film-*), the 3D in the museum itself (stage-*), the tower
+// behind the page (tower-*) and the lift between rooms (lift*).
 //
 //   npm run build && npx vite preview --port 4173 --strictPort &
 //   node scripts/night-check.mjs smoke nightwall …   (no names = every check)
@@ -461,6 +462,71 @@ const CHECKS = {
     for (const sel of ['.hero-stage', '.showroom-stage', '.toolkit-bench']) await drawn(ctx, page, sel);
     await noOverflow(ctx, page);
     ctx.expect((await page.locator('.showroom-open').textContent()).trim() === 'افتح هذا المعروض', 'the showroom is not in Arabic');
+  },
+
+  // The wall behind the page moves with the scroll, with 3D and without.
+  async 'tower-moves'(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    await page.locator('.night-tower.is-ready').waitFor({ timeout: 25_000 });
+    await page.waitForTimeout(500);
+    // Average brightness over a coarse grid, enough to tell two views apart.
+    const look = () => page.evaluate(() => {
+      const small = document.createElement('canvas');
+      small.width = 24; small.height = 16;
+      const g = small.getContext('2d');
+      g.drawImage(document.querySelector('.night-tower'), 0, 0, 24, 16);
+      return [...g.getImageData(0, 0, 24, 16).data].filter((_, i) => i % 4 === 0);
+    });
+    const a = await look();
+    ctx.expect(a.some(v => v > 40), 'the tower is black');
+    await page.evaluate(() => window.__lenis.scrollTo(700, { immediate: true }));
+    await page.waitForTimeout(1500);
+    const b = await look();
+    const change = a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+    ctx.expect(change > 4, `the tower hardly moved (${change.toFixed(1)})`);
+  },
+
+  async 'tower-without'(ctx) {
+    const place = p => p.evaluate(() => document.querySelector('.night-arches').style.transform);
+    const page = await ctx.open('en');
+    const a = await place(page);
+    await page.evaluate(() => window.__lenis.scrollTo(700, { immediate: true }));
+    await page.waitForTimeout(300);
+    ctx.expect(await place(page) !== a, 'the drawn arches do not move with the page');
+    const calm = await ctx.open('en', { reduced: true });
+    await calm.evaluate(() => scrollTo(0, 700));
+    await calm.waitForTimeout(300);
+    ctx.expect(await place(calm) === '', 'the arches moved for a reduced-motion visitor');
+  },
+
+  async lift(ctx) {
+    const page = await ctx.open('en');
+    await page.waitForTimeout(1200);
+    ctx.expect(await page.locator('.lift-stop').count() >= 6, 'rooms are missing from the lift');
+    await page.locator('.lift-stop[href="#career"]').click();
+    await page.waitForTimeout(3200);
+    const top = await page.evaluate(() => document.querySelector('#career').getBoundingClientRect().top);
+    ctx.expect(Math.abs(top - 72) < 60, `the lift stopped ${Math.round(top)}px from the top`);
+    ctx.expect(await page.locator('.lift-stop[aria-current]').getAttribute('href') === '#career', 'the lift does not know where it is');
+    await page.locator('.footer-ride').scrollIntoViewIfNeeded();
+    await page.locator('.footer-ride').click();
+    await page.waitForTimeout(3400);
+    ctx.expect(await page.evaluate(() => scrollY) < 5, 'the ride back up did not reach the top');
+  },
+
+  async 'lift-phone'(ctx) {
+    const page = await ctx.open('ar', { mobile: true });
+    const dial = page.locator('.lift-dial');
+    ctx.expect(!await dial.isVisible(), 'the dial covers the entrance');
+    await page.evaluate(() => window.__lenis.scrollTo('#career', { immediate: true }));
+    await page.waitForTimeout(900);
+    await dial.click();
+    await page.waitForTimeout(500);
+    ctx.expect(await page.locator('.lift-stop[href="#gallery"]').isVisible(), 'the dial does not open the list of rooms');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    ctx.expect(!await page.locator('.lift-stop[href="#gallery"]').isVisible(), 'Escape does not close the list');
+    await noOverflow(ctx, page);
   },
 };
 

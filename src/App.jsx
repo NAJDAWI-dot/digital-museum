@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { MuseumProvider, useMuseum } from './context/MuseumContext';
 import Cursor from './components/Cursor';
 import NightWall from './components/NightWall';
+import Elevator from './components/Elevator';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -27,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
 import { FILM_EVENT, canPlayFilm, markSeen, opensWithFilm } from './film/gate';
 import './App.css';
+import './components/Deco.css';
 
 // Lazy-loaded: pulls in @supabase/supabase-js (~200kB), which every visitor would
 // otherwise pay for just to reach a below-the-fold, optional guestbook section.
@@ -117,7 +119,7 @@ function MuseumApp() {
     if (reduced) return; // native scrolling; Lenis smoothing off
 
     const lenis = new Lenis({
-      lerp: 0.12,
+      lerp: 0.085,
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
@@ -173,6 +175,7 @@ function MuseumApp() {
         <NightWall />
         <ScrollProgress />
         <Navbar revealed={revealed && film !== 'on'} />
+        <Elevator revealed={revealed && film !== 'on'} />
         <main>
           <Hero revealed={revealed && film !== 'on'} />
           <Showreel />

@@ -6,6 +6,7 @@ import BrassPlaque from './BrassPlaque';
 import ShimmeringText from './anim/ShimmeringText';
 import Stage3D from '../stage/Stage3D';
 import { has3D } from '../stage/gate';
+import Crest from './Crest';
 import './Timeline.css';
 
 export default function Timeline() {
@@ -33,6 +34,7 @@ export default function Timeline() {
     <section id="career" className="timeline-section" data-light="soft" ref={containerRef}>
       <div className="container">
         <div className="timeline-header">
+          <Crest sign="road" centered />
           <h2 className="timeline-title serif">{t('timeline.title')}</h2>
           <p className="timeline-subtitle mono"><ShimmeringText text={t('timeline.subtitle')} /> <BrassPlaque id={3} /></p>
         </div>

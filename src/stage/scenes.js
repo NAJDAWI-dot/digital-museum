@@ -4,7 +4,7 @@
 // scrolls off the top), px/py (pointer,
 // -1..1), turn (how far it was dragged), held, t, dt, aspect.
 import * as THREE from 'three';
-import { GOLD, beam, fadeOut, framed, kiosk, laptop, monitor, onEasel, pillar, plinth, pool, toolFor, words } from './parts';
+import { GOLD, beam, fadeOut, framed, gear, initials, kiosk, laptop, monitor, onEasel, pillar, plinth, pool, toolFor, words } from './parts';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -62,13 +62,14 @@ export async function hero(kit, { portrait }) {
   shaft.rotation.z = 0.05;
   scene.add(shade, shaft);
   const dust = dustIn(scene, kit.lite ? 40 : 110, 5, 5, 4);
-  // Once the owner hangs a portrait, it stands on the wall behind the robot.
-  if (photo) {
-    const f = framed(photo, 2.5);
-    f.position.set(0, 3.7, -1.9);
-    f.rotation.x = 0.06;
-    scene.add(f);
-  }
+  // The curator's portrait hangs behind the robot; his initials keep its place
+  // until there is a photo.
+  const hung = framed(photo ?? initials(), 3.35);
+  hung.position.set(0, 4.15, -1.9);
+  hung.rotation.x = 0.06;
+  const wash = lamp(0xffe2b8, 90, 0, 8, 3.5, 0.34);
+  wash.target.position.set(0, 3.9, -1.9);
+  scene.add(hung);
   return {
     scene,
     camera,
@@ -78,9 +79,11 @@ export async function hero(kit, { portrait }) {
       stand(bot, scene, { y: 0.42, turn: -0.55 + s.t * 0.22 + s.turn * 5, apart, roll: s.turn * 9, eyes: 0.5 + apart });
       shade.material.opacity = 0.75 - apart * 0.45;
       dust.rotation.y = s.t * 0.03;
-      const far = (photo ? 12 : 8.5) * Math.max(1, 1.08 / s.aspect) + apart * 3;
-      camera.position.set(s.px * 0.9, 2.35 + s.py * 0.5 + apart * 0.7, far);
-      camera.lookAt(0, (photo ? 2.35 : 1.3) + apart * 0.9, 0);
+      const far = 12.2 * Math.max(1, 0.95 / s.aspect) + apart * 1.5;
+      camera.position.set(s.px * 0.9, 3 + s.py * 0.5 + apart * 0.5, far);
+      camera.lookAt(0, 2.72 + apart * 0.5, 0);
+      hung.rotation.y = s.px * 0.12 + Math.sin(s.t * 0.5) * 0.03;
+      hung.position.y = 4.15 + s.past * 1.6;
     },
   };
 }
@@ -183,21 +186,10 @@ export async function doorway(kit, { numeral, kind, prints = [] }) {
   } else if (kind === 'gears') {
     const metal = new THREE.MeshStandardMaterial({ color: 0xd0a45c, roughness: 0.34, metalness: 0.75, emissive: 0x2c1b06 });
     for (const [n, x, y, way] of [[20, -0.95, 1.7, 1], [12, 1.05, 2.75, -20 / 12], [10, 0.98, 0.78, -2]]) {
-      const shape = new THREE.Shape(),
-        r = n * 0.068;
-      for (let i = 0; i < n * 4; i++) {
-        const a = ((i + 0.5) / (n * 4)) * Math.PI * 2,
-          k = i % 4 < 2 ? r + 0.1 : r - 0.08;
-        shape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k);
-      }
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2;
-        shape.holes.push(new THREE.Path().absarc(Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58, r * 0.2, 0, Math.PI * 2));
-      }
-      const gear = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1, curveSegments: 12 }), metal);
-      gear.position.set(x, y, 0);
-      gear.userData.way = way;
-      end.add(gear);
+      const cog = new THREE.Mesh(gear(n), metal);
+      cog.position.set(x, y, 0);
+      cog.userData.way = way;
+      end.add(cog);
     }
   } else {
     const shots = await Promise.all(prints.slice(0, 5).map((p) => kit.picture(p, 384).catch(() => null)));
@@ -511,3 +503,5 @@ export async function monogram(kit) {
     },
   };
 }
+
+export { tower } from './tower';
