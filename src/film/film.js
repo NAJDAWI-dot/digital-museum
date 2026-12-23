@@ -445,17 +445,19 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
 
       // What the lens is focused on, and how shallow its focus is.
       const [aperture, ...on3] =
-        p < SCENES.orbit[1] ? [0.02, r.x, 1, r.z]
+        p < SCENES.orbit[1] ? [0.011, r.x, 1, r.z]
         : p < SCENES.wheels[1] ? [0.03, 1.1, 0.88, look[2]]
         : p < SCENES.parts[1] ? [0.012, 0, 1.6, 0.4]
-        : p < SCENES.fight[1] ? [0.016, r.x + 0.8, 0.9, r.z - 0.8]
+        : p < SCENES.fight[1] ? [0.011, r.x + 0.8, 0.9, r.z - 0.8]
         : p < SCENES.hall[1] ? [lerp(0.016, 0.004, ss(p, 0.71, 0.78)), r.x, 1, r.z]
         : p < 0.96 ? [lerp(0.004, 0.02, ss(p, 0.88, 0.905)), VACCINE.x - 0.8, 2.6, VACCINE.z]
         : p < SCENES.screens[1] ? [0.01, ...look]
         : p < SCENES.archive[1] ? [0.01, camera.position.x, 2.4, camera.position.z - 9]
         : [0.012, 0, 1, 0]; // prettier-ignore
       camera.getWorldDirection(ahead);
-      const focus = Math.max(1, subject.set(...on3).sub(camera.position).dot(ahead));
+      // Up close, on the side of the robot that faces the camera, not on its middle.
+      const near = p < SCENES.orbit[1] ? 1 : 0;
+      const focus = Math.max(1, subject.set(...on3).sub(camera.position).dot(ahead) - near);
       return { wheels: r.roll, spin: r.spin, apart, shot, focus, aperture: calm ? aperture * 0.7 : aperture };
     }
 
