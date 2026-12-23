@@ -5,6 +5,7 @@ import { useMuseum } from '../context/MuseumContext';
 import { resolveAsset, isRealLink } from '../lib/assets';
 import { incrementCount } from '../utils/counterApi';
 import { startTour } from './GuidedTour';
+import { playFilm } from '../film/gate';
 import BrassPlaque from './BrassPlaque';
 import SplittingText from './anim/SplittingText';
 import Magnetic from './anim/Magnetic';
@@ -92,6 +93,11 @@ export default function Hero({ revealed = true }) {
                   </a>
                 </Magnetic>
                 <div className="hero-links">
+                  <Magnetic strength={0.18}>
+                    <button type="button" className="hero-tour-link hero-film mono" onClick={playFilm}>
+                      {t('film.watch')}
+                    </button>
+                  </Magnetic>
                   <Magnetic strength={0.18}>
                     <button type="button" className="hero-tour-link mono" onClick={startTour}>
                       {t('hero.tour')}

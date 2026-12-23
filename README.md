@@ -12,6 +12,11 @@ section, with a soft pool of light that follows the section you're reading.
 Sections brighten as they arrive, pictures hang in frames, and on a mouse or
 trackpad a faint torch follows the pointer.
 
+- **The film**: a first visit opens on a two-minute 3D film (`src/film/`). The
+  camera circles my sumo robot, takes it apart, follows a match, then walks the
+  hall, the web projects on giant screens, the archive and the credits. It
+  plays by itself, scrolling takes over the camera, and Skip goes straight to
+  the museum. "Watch the film" in the hero plays it again.
 - **Hero** with the curator's portrait and a first-person intro
 - **Gallery** of exhibits, filterable by discipline. Each exhibit opens as its
   own full-screen **room**: framed cover, plaque (problem, what I built, my
@@ -28,8 +33,8 @@ trackpad a faint torch follows the pointer.
 
 ## Stack
 
-React 19 + Vite, Framer Motion, Lenis, i18next. Three.js and model-viewer for
-3D exhibits (loaded only when an exhibit needs them). Supabase for the
+React 19 + Vite, Framer Motion, Lenis, i18next. Three.js for the film, and
+with model-viewer for 3D exhibits (loaded only when needed). Supabase for the
 guestbook, owner sign-in and the curator chat. Hosted on GitHub Pages.
 
 ## Run it locally
@@ -50,7 +55,7 @@ VITE_TURNSTILE_SITE_KEY=...
 
 Other commands: `npm run build`, `npm run preview`, `npm run lint`.
 
-Behaviour checks for the lighting, rooms and gallery wall (Playwright must be
+Behaviour checks for the film, lighting, rooms and gallery wall (Playwright must be
 installed; it isn't a dependency) run against a production preview:
 
 ```bash
@@ -71,6 +76,16 @@ during the deploy.
 
 The hero portrait is set in the editor under **Global Settings → Curator
 Portrait**.
+
+The film reads the same data: web project covers go on the big screens, other
+exhibits hang in the hall, volunteering photos line the archive, and
+collaborators and instructors are named in the credits. Its own captions are
+under `film` in `src/i18n/`. The two CAD models it shows are in `public/film/`,
+and the order and timing of the shots are in `src/film/cut.js`.
+
+The film stays closed for visitors who prefer reduced motion or save data, on
+devices without a graphics card, and for links to an exhibit. It plays once per
+tab.
 
 ## Deploy and automation
 

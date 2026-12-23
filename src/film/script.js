@@ -1,0 +1,86 @@
+// Turns the museum's own data into what the film shows, so an edit in the
+// editor reaches the film too.
+import { SCREENS, screenSpan, yearSpan } from './cut';
+import { isRealLink, resolveAsset } from '../lib/assets';
+
+const SUMO = 'p1782930214093';
+const VACCINE = 'p1783455970646';
+
+const unique = (names) => {
+  const seen = new Set();
+  return names.map((n) => (n || '').trim()).filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+};
+
+export function writeScript({ projects, timeline, volunteering, settings }, t) {
+  const exhibit = (id) => projects.find((p) => p.id === id);
+  const shown = projects.filter((p) => p.coverImage);
+  const web = shown.filter((p) => p.category === 'Web Application').slice(0, SCREENS.length);
+  const built = shown.filter((p) => p.category !== 'Web Application');
+  // Walls take eight pictures: every built exhibit first, then a second look at them.
+  const second = built
+    .filter((p) => p.screenshots?.some((s) => s !== p.coverImage))
+    .map((p) => ({ ...p, coverImage: p.screenshots.find((s) => s !== p.coverImage) }));
+  const frame = (p) => ({ src: resolveAsset(p.coverImage), title: p.title });
+
+  const line = (from, to, key, project) => ({
+    from,
+    to,
+    title: t(`film.say.${key}.title`),
+    text: t(`film.say.${key}.text`, { defaultValue: '' }),
+    project,
+  });
+  const says = [
+    line(0.145, 0.195, 'robot', exhibit(SUMO)),
+    line(0.2, 0.247, 'body'),
+    line(0.257, 0.318, 'motors'),
+    line(0.522, 0.57, 'search'),
+    line(0.578, 0.628, 'attack'),
+    line(0.655, 0.697, 'out'),
+    line(0.79, 0.848, 'museum'),
+    line(0.911, 0.943, 'vaccine', exhibit(VACCINE)),
+    ...web.map((p, i) => {
+      const [a, b] = screenSpan(i, web.length);
+      return {
+        from: a + (b - a) * 0.3,
+        to: b - (b - a) * 0.02,
+        wide: true,
+        title: p.title,
+        text: p.plaque?.result || p.plaque?.built || p.subtitle,
+        project: p,
+      };
+    }),
+  ];
+
+  return {
+    show: {
+      frames: [...built, ...second].map(frame),
+      screens: web.map(frame),
+      prints: volunteering
+        .filter((v) => v.photos?.length)
+        .slice(0, 10)
+        .map((v) => ({ src: resolveAsset(v.photos[0]), title: v.eventTitle || v.title })),
+    },
+    says,
+    years: timeline.slice(0, 6).map((e, i, all) => {
+      const [from, to] = yearSpan(i, all.length);
+      return { from, to, year: e.year, title: e.title, place: e.organization };
+    }),
+    parts: ['blade', 'sensors', 'line', 'motors', 'drivers', 'brain'].map((key) => ({
+      key,
+      title: t(`film.parts.${key}.title`),
+      text: t(`film.parts.${key}.text`),
+    })),
+    credits: [
+      { head: t('film.credits.exhibits'), names: unique(projects.map((p) => p.title)) },
+      { head: t('film.credits.with'), names: unique(projects.flatMap((p) => (p.collaborators || []).map((c) => c.name))) },
+      { head: t('film.credits.guided'), names: unique(projects.map((p) => p.instructor?.name)) },
+      { head: t('film.credits.events'), names: unique(volunteering.map((v) => v.eventTitle)) },
+    ].filter((c) => c.names.length),
+    links: [
+      settings?.email && { key: 'email', href: `mailto:${settings.email}` },
+      isRealLink(settings?.social?.github) && { key: 'github', href: settings.social.github },
+      isRealLink(settings?.social?.linkedin) && { key: 'linkedin', href: settings.social.linkedin },
+      isRealLink(settings?.cvLink) && { key: 'cv', href: settings.cvLink },
+    ].filter(Boolean),
+  };
+}

@@ -38,7 +38,7 @@
     "curatorRole": "Electrical Engineering · HTU",
     "portraitAlt": "Portrait of Hashem Najdawi",
     "enter": "Enter Exhibition",
-    "tour": "Take the guided tour",
+    "tour": "Guided tour",
     "cv": "Download CV",
     "highlights": "Watch the highlights",
     "scroll": "Scroll",
@@ -183,5 +183,97 @@
     "updated": "Updated {{date}}",
     "stars_one": "{{count}} star",
     "stars_other": "{{count}} stars"
+  },
+  "film": {
+    "label": "A short 3D film through the museum",
+    "tagline": "Robots, circuits and the code within",
+    "cue": "Scroll to move the camera yourself",
+    "cueCalm": "Scroll to step through the film",
+    "loading": "The museum is opening",
+    "play": "Play",
+    "pause": "Pause",
+    "skip": "Skip",
+    "sound": "Sound",
+    "seek": "Position in the film",
+    "open": "Open this exhibit",
+    "watch": "Watch the film",
+    "say": {
+      "robot": {
+        "title": "Robot 311",
+        "text": "Built to push opponents out of the ring while staying inside it."
+      },
+      "body": {
+        "title": "Built from sheet aluminium",
+        "text": "With a front blade made for aggressive pushing."
+      },
+      "motors": {
+        "title": "Six motors, 200 RPM",
+        "text": "One for every wheel, for high torque and a strong push."
+      },
+      "search": {
+        "title": "Search",
+        "text": "The robot spins until a sensor finds its opponent."
+      },
+      "attack": {
+        "title": "Attack",
+        "text": "The program switches state and all six motors push."
+      },
+      "out": {
+        "title": "Out"
+      },
+      "museum": {
+        "title": "The Digital Museum",
+        "text": "Robots, circuits and the code within."
+      },
+      "vaccine": {
+        "title": "Vaccine Delivery Box",
+        "text": "Built to keep vaccines at 2 to 8°C when summers pass 43°C."
+      }
+    },
+    "parts": {
+      "blade": {
+        "title": "Front blade",
+        "text": "Aluminium, for aggressive pushing"
+      },
+      "sensors": {
+        "title": "JS200XF infrared sensors",
+        "text": "Spot the opponent"
+      },
+      "line": {
+        "title": "QTR sensors",
+        "text": "Watch for the edge of the ring"
+      },
+      "motors": {
+        "title": "Six JSumo Titan motors",
+        "text": "200 RPM each"
+      },
+      "drivers": {
+        "title": "Two BTS7960 drivers",
+        "text": "Feed the motors"
+      },
+      "brain": {
+        "title": "ESP32",
+        "text": "Makes every decision, in C++"
+      }
+    },
+    "credits": {
+      "by": "A museum by",
+      "exhibits": "The exhibits",
+      "with": "Built together with",
+      "guided": "Guided by",
+      "events": "Events along the way"
+    },
+    "end": {
+      "title": "Thank you for watching",
+      "text": "The museum is open. Walk through every exhibit at your own pace.",
+      "enter": "Enter the museum",
+      "again": "Watch again"
+    },
+    "links": {
+      "email": "Email",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "cv": "Download CV"
+    }
   }
 }
