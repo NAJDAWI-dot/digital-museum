@@ -1,7 +1,7 @@
 // Turns the museum's own data into what the film shows, so an edit in the
 // editor reaches the film too.
 import { SCREENS, screenSpan, yearSpan } from './cut';
-import { isRealLink, resolveAsset } from '../lib/assets';
+import { isRealLink, photoAt } from '../lib/assets';
 
 const SUMO = 'p1782930214093';
 const VACCINE = 'p1783455970646';
@@ -23,7 +23,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
   const second = built
     .filter((p) => p.screenshots?.some((s) => s !== p.coverImage))
     .map((p) => ({ ...p, coverImage: p.screenshots.find((s) => s !== p.coverImage) }));
-  const frame = (p) => ({ src: resolveAsset(p.coverImage), title: p.title });
+  const frame = (p) => ({ src: photoAt(p.coverImage, 1280), title: p.title });
 
   const line = (from, to, key, project) => ({
     from,
@@ -61,7 +61,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
       prints: volunteering
         .filter((v) => v.photos?.length)
         .slice(0, 10)
-        .map((v) => ({ src: resolveAsset(v.photos[0]), title: v.eventTitle || v.title })),
+        .map((v) => ({ src: photoAt(v.photos[0], 960), title: v.eventTitle || v.title })),
     },
     says,
     years: timeline.slice(0, 6).map((e, i, all) => {

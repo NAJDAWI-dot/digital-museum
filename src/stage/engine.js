@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { studio } from '../film/studio';
 import { loadModel, loadRobot } from '../film/robot';
-import { resolveAsset } from '../lib/assets';
+import { photoAt } from '../lib/assets';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let shared;
@@ -53,7 +53,7 @@ function createEngine() {
     return keep(holder);
   });
   const pictures = new Map();
-  // Photos are full size on disk; a print in the scene needs far less.
+  // A print in the scene needs far less than the photo it was made from.
   function picture(src, most = lite ? 384 : 640) {
     const key = `${src}@${most}`;
     if (!pictures.has(key))
@@ -62,7 +62,7 @@ function createEngine() {
         (async () => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          img.src = resolveAsset(src);
+          img.src = photoAt(src, most);
           await img.decode();
           const k = Math.min(1, most / Math.max(img.width, img.height)),
             c = document.createElement('canvas');

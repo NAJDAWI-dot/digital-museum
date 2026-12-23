@@ -73,7 +73,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
     const rigged = studio(renderer, RIG);
     scene.environment = rigged.texture;
 
-    // Pictures come from the site's own files at full size; the film needs far less.
+    // No picture needs more than this on the walls of the film.
     const most = lite ? 768 : 1280;
     const picture = async (src, done) => {
       try {

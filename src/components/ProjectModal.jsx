@@ -185,6 +185,7 @@ export default function ProjectModal() {
                 alt={proj.title}
                 ratio="16 / 9"
                 loading="eager"
+                sizes="(max-width: 1200px) 96vw, 1200px"
                 onOpen={proj.coverImage ? () => setLightboxIdx(-1) : undefined}
                 label={t('cursor.view')}
               />

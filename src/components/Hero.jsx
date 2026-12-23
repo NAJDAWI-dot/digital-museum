@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useMuseum } from '../context/MuseumContext';
-import { resolveAsset, isRealLink } from '../lib/assets';
+import { photo, isRealLink } from '../lib/assets';
 import { incrementCount } from '../utils/counterApi';
 import { startTour } from './GuidedTour';
 import { playFilm } from '../film/gate';
@@ -139,7 +139,7 @@ export default function Hero({ revealed = true }) {
               {portrait ? (
                 <img
                   className="hero-portrait-img"
-                  src={resolveAsset(portrait)}
+                  {...photo(portrait, '(max-width: 768px) 120px, 380px')}
                   alt={t('hero.portraitAlt')}
                   width="480"
                   height="600"
