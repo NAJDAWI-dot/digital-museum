@@ -6,7 +6,8 @@ import { incrementCount } from '../utils/counterApi';
 import { SECONDS } from './cut';
 import { createFilm } from './film';
 import { createSound } from './sound';
-import { prefersCalm } from './gate';
+import { keepLight, prefersCalm, wantsLight } from './gate';
+import { enterRoom } from '../rooms/rooms';
 import { writeScript } from './script';
 import './MuseumFilm.css';
 
@@ -27,6 +28,7 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
   const [loaded, setLoaded] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
+  const [light, setLight] = useState(wantsLight);
   const rootRef = useRef(null);
   const soundRef = useRef(null);
   const leaveRef = useRef(onLeave);
@@ -44,6 +46,7 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
       show: script.show,
       calm,
       rtl: i18n.dir() === 'rtl',
+      light: wantsLight(),
       signal: abort.signal,
       on: { progress: setLoaded, playing: setPlaying, frame: track.frame, lost: giveUp },
     }).then((f) => {
@@ -67,6 +70,9 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
     };
   }, [calm, script, i18n]);
 
+  // On from the film into one of the rooms over the museum.
+  const enter = (room) => { onLeave(); enterRoom(room); };
+
   const ready = Boolean(film) && curtainUp;
   useEffect(() => { if (ready) film.start(); }, [ready, film]);
 
@@ -87,8 +93,8 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [film, calm, onLeave]);
 
-  const open = (project) => (
-    <button type="button" className="film-btn film-open" onClick={() => onLeave(project)}>{t('film.open')}</button>
+  const open = ({ project, action = 'film.open' }) => (
+    <button type="button" className="film-btn film-open" onClick={() => onLeave(project)}>{t(action)}</button>
   );
 
   return (
@@ -110,6 +116,7 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
           <div className="film-title" data-film="title">
             <p className="film-name serif">{t('hero.curatorName')}</p>
             <p>{t('film.tagline')}</p>
+            <button type="button" className="film-quick" onClick={() => enter('quick')}>{t('quick.title')}</button>
           </div>
           <p className="film-cue" data-film="cue">{t(calm ? 'film.cueCalm' : 'film.cue')}</p>
           {script.says.map((s) => (
@@ -117,7 +124,7 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
               {/* "Event - Project" reads as two lines, without the dash. */}
               <h2 className="serif" dir="auto">{s.title.split(' - ').map((part) => <span key={part}>{part} </span>)}</h2>
               {s.text && <p dir="auto">{s.text}</p>}
-              {s.project && open(s.project)}
+              {s.project && open(s)}
             </div>
           ))}
           {script.years.map((y) => (
@@ -152,6 +159,7 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
           <p>{t('film.end.text')}</p>
           <div className="film-end-actions">
             <button type="button" className="film-btn film-enter" onClick={() => onLeave()}>{t('film.end.enter')}</button>
+            <button type="button" className="film-btn film-drive" onClick={() => enter('drive')}>{t('drive.open')}</button>
             {!calm && <button type="button" className="film-btn" onClick={() => film?.play()}>{t('film.end.again')}</button>}
           </div>
           <ul className="film-links">
@@ -181,6 +189,10 @@ export default function MuseumFilm({ curtainUp, leaving, onLeave }) {
             disabled={!ready} aria-label={t('film.seek')}
             onInput={(e) => { const q = Number(e.target.value); film?.pause(); film?.seek(q); }}
           />
+          <button
+            type="button" className="film-btn film-hd" aria-pressed={!light} aria-label={t('film.quality')} title={t('film.quality')}
+            disabled={!ready} onClick={() => { keepLight(!light); film.light(!light); setLight(!light); }}
+          >HD</button>
           {!calm && (
             <button
               type="button" className="film-btn film-sound" aria-pressed={sound} aria-label={t('film.sound')} title={t('film.sound')}

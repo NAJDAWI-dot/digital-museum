@@ -26,6 +26,7 @@ import ScrollProgress from './components/anim/ScrollProgress';
 import RoomRule from './components/RoomRule';
 import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
+import { roomInAddress, watchRooms } from './rooms/rooms';
 import { FILM_EVENT, canPlayFilm, markSeen, opensWithFilm } from './film/gate';
 import './App.css';
 import './components/Deco.css';
@@ -46,6 +47,12 @@ function NoFilm({ onLeave }) {
   useEffect(() => { onLeave(); }, [onLeave]);
   return null;
 }
+// The rooms that open over the page, each loaded when it is first entered.
+const ROOMS = {
+  drive: lazy(() => import('./rooms/Drive')),
+  parts: lazy(() => import('./rooms/Bench')),
+  quick: lazy(() => import('./rooms/Quick')),
+};
 const FILM_FADE_MS = 700; // matches .film--leaving
 
 const prefersReducedMotion = () =>
@@ -114,6 +121,20 @@ function MuseumApp() {
       requestAnimationFrame(refocus);
     }
   }, [film]);
+
+  // An address such as …/#drive opens its room at once.
+  const [room, setRoom] = useState(roomInAddress);
+  const rooms = useRef(null);
+  useEffect(() => {
+    rooms.current = watchRooms(setRoom);
+    return rooms.current.off;
+  }, []);
+  const closeRoom = useCallback(() => rooms.current.leave(), []);
+  const openExhibit = useCallback((project) => {
+    rooms.current.leave(true);
+    setViewingProject(project);
+  }, [setViewingProject]);
+  const Room = room && preloaderGone ? ROOMS[room] : null;
 
   useEffect(() => {
     if (reduced) return; // native scrolling; Lenis smoothing off
@@ -203,6 +224,11 @@ function MuseumApp() {
         </Suspense>
       )}
       <ProjectModal />
+      {Room && (
+        <Suspense fallback={<div className="over" />}>
+          <Room onClose={closeRoom} onOpen={openExhibit} />
+        </Suspense>
+      )}
       <GuidedTour />
       <VisitorDelight />
       <StatusRoom />

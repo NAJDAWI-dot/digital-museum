@@ -1,6 +1,7 @@
 // Behaviour checks for the museum: the night gallery, exhibit rooms, the
 // opening film (film-*), the 3D in the museum itself (stage-*), the tower
-// behind the page (tower-*), the lift between rooms (lift*) and the living photos (pictures-*).
+// behind the page (tower-*), the lift between rooms (lift*), the living photos
+// (pictures-*) and the rooms over the page (drive*, bench*, quick*).
 //
 //   npm run build && npx vite preview --port 4173 --strictPort &
 //   node scripts/night-check.mjs smoke nightwall …   (no names = every check)
@@ -12,7 +13,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const { INITIAL_PROJECTS } = await import('../src/data/projects.js');
+const DATA = await import('../src/data/projects.js');
+const { INITIAL_PROJECTS } = DATA;
 
 const BASE = process.env.NIGHT_URL || 'http://localhost:4173/digital-museum/';
 
@@ -385,6 +387,20 @@ const CHECKS = {
     ctx.expect(back, 'focus did not return to the button');
   },
 
+  // The HD button changes the picture at once and is remembered.
+  async 'film-quality'(ctx) {
+    const page = await openFilm(ctx, 'en');
+    const width = () => page.locator('.film canvas').first().evaluate(el => el.width);
+    const hd = page.locator('.film-hd');
+    ctx.expect(await hd.getAttribute('aria-pressed') === 'true', 'the film does not start in high quality');
+    await hd.click({ timeout: 25_000 });
+    ctx.expect(await hd.getAttribute('aria-pressed') === 'false', 'the button did not switch');
+    ctx.expect(await width() > 0, 'the picture is gone');
+    ctx.expect(await page.evaluate(() => localStorage.getItem('museum_film_light')) !== null, 'the choice was not kept');
+    await hd.click({ timeout: 25_000 });
+    ctx.expect(await hd.getAttribute('aria-pressed') === 'true', 'the button did not switch back');
+  },
+
   // Nobody is sent to the film who should not be.
   async 'film-stays-shut'(ctx) {
     const cases = {
@@ -593,6 +609,175 @@ const CHECKS = {
     await noOverflow(ctx, page);
   },
 
+  // Every photo comes in sizes, and a card never fetches the full original.
+  async 'pictures-light'(ctx) {
+    const page = await ctx.open('en');
+    await centre(page, '.pcard');
+    await page.waitForTimeout(1500);
+    const photos = await page.locator('.pcard .frame img').evaluateAll(els => els.map(el => ({ set: el.srcset, got: el.currentSrc })));
+    ctx.expect(photos.length > 0, 'no photos on the cards');
+    for (const { set, got } of photos) {
+      ctx.expect(/light\/.+ \d+w/.test(set), `a photo has only one size: ${got}`);
+      ctx.expect(!got || got.includes('/light/'), `a card fetched the original: ${got}`);
+    }
+  },
+
+  // The match a visitor drives, played out without a picture.
+  async 'drive-physics'(ctx) {
+    const { newRound, wrap } = await import('../src/drive/physics.js');
+    const play = (round, drive) => {
+      const m = newRound(round);
+      for (let t = 0; t < 60 && !(m.winner && m.over > 4); t += 1 / 60) {
+        drive(m, t);
+        m.step(1 / 60);
+        ctx.expect(Number.isFinite(m.us.x + m.us.z + m.rival.x + m.rival.z), 'a robot is nowhere');
+      }
+      const fallen = m.winner && m[m.winner === 'us' ? 'rival' : 'us'].fall;
+      ctx.expect(!m.winner || fallen?.landed, 'the loser never lands');
+      return m.winner;
+    };
+    // Someone who simply turns towards the rival and pushes.
+    const chase = m => {
+      const off = wrap(Math.atan2(m.rival.x - m.us.x, m.rival.z - m.us.z) - m.us.turn);
+      m.wish(Math.abs(off) < 0.9 ? 1 : 0.2, -off * 2);
+    };
+    for (const round of [0, 1, 2]) {
+      let won = 0, lost = 0;
+      for (let i = 0; i < 20; i++) {
+        if (play(round, chase) === 'us') won++;
+        if (play(round, () => {}) === 'rival') lost++;
+      }
+      ctx.expect(won >= 12, `round ${round + 1} is too hard: ${won} of 20 won`);
+      ctx.expect(lost === 20, `round ${round + 1} is won by standing still`);
+    }
+    // Alone on the ring, the line sensors keep the robot in.
+    for (const go of [1, -1]) for (let i = 0; i < 20; i++) {
+      const m = newRound(0), bend = i / 10 - 1;
+      for (let k = 0; k < 600; k++) {
+        Object.assign(m.rival, { x: 0, z: 0, vx: 0, vz: 0 });
+        m.wish(go, Math.sin(k / 60 * bend * 3) * Math.abs(bend));
+        m.step(1 / 60);
+        ctx.expect(!m.us.fall, 'the robot drove itself off the ring');
+      }
+    }
+  },
+
+  // From the hero into the ring: count, drive, and out again with Escape.
+  async drive(ctx) {
+    const page = await ctx.open('en', { stage: true });
+    const door = page.locator('.hero .robot-door').first();
+    await door.click();
+    await page.locator('.drive-start').click({ timeout: 40_000 });
+    ctx.expect(page.url().endsWith('#drive'), 'the ring has no address');
+    await page.locator('.drive-view[data-phase="fight"]').waitFor({ timeout: 25_000 });
+    const at = async () => (await page.locator('.drive-view').getAttribute('data-at')).split(/[ ,]/).map(Number);
+    const before = await at(), scroll = await page.evaluate(() => window.scrollY);
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(z => Number(document.querySelector('.drive-view').dataset.at.split(/[ ,]/)[1]) < z - 0.4, before[1], { timeout: 25_000 })
+      .catch(() => ctx.expect(false, 'the robot does not drive forward'));
+    await page.keyboard.up('KeyW');
+    ctx.expect(await page.evaluate(() => window.scrollY) === scroll, 'the page behind moved');
+    await page.keyboard.press('Escape');
+    await page.locator('.drive').waitFor({ state: 'detached', timeout: 15_000 });
+    await page.waitForFunction(() => !location.hash, null, { timeout: 5000 }).catch(() => ctx.expect(false, 'the address was not cleared'));
+    ctx.expect(await door.evaluate(el => el === document.activeElement), 'focus did not return to the button');
+  },
+
+  async 'drive-thumb'(ctx) {
+    const page = await ctx.open('ar', { stage: true, mobile: true, hash: '#drive' });
+    await page.locator('.drive-start').click({ timeout: 40_000 });
+    await page.locator('.drive-view[data-phase="fight"]').waitFor({ timeout: 25_000 });
+    const z = Number((await page.locator('.drive-view').getAttribute('data-at')).split(/[ ,]/)[1]);
+    await page.mouse.move(200, 600);
+    await page.mouse.down();
+    await page.mouse.move(200, 530);
+    await page.waitForFunction(was => Number(document.querySelector('.drive-view').dataset.at.split(/[ ,]/)[1]) < was - 0.4, z, { timeout: 25_000 })
+      .catch(() => ctx.expect(false, 'dragging a thumb up does not drive the robot'));
+    ctx.expect(await page.locator('.drive-stick').evaluate(el => el.style.opacity) === '1', 'the stick does not show');
+    await page.mouse.up();
+  },
+
+  // Without a graphics card: no way in from the page, and an honest word at
+  // the address itself.
+  async 'drive-without'(ctx) {
+    const prepare = c => c.addInitScript(no3D);
+    const page = await ctx.open('en', { hash: '#drive', prepare });
+    await page.locator('.drive-card').waitFor();
+    await page.waitForFunction(() => document.querySelector('.drive-card').textContent.includes("can't draw"), null, { timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await page.locator('.drive').waitFor({ state: 'detached' });
+    ctx.expect(await page.locator('.robot-door').count() === 0, 'the page still offers to drive');
+  },
+
+  async bench(ctx) {
+    const page = await ctx.open('en', { stage: true, hash: '#take-apart' });
+    await page.locator('.bench .stage3d.is-ready').waitFor({ timeout: 30_000 });
+    const parts = page.locator('.bench-parts button');
+    ctx.expect(await parts.count() === 9, `${await parts.count()} parts instead of 9`);
+    for (let i = 0; i < 9; i++) {
+      await parts.nth(i).click();
+      const text = await page.locator('.bench-card').innerText();
+      ctx.expect(text.length > 60 && !text.includes('bench.parts'), `part ${i + 1} says "${text}"`);
+    }
+    // Tapping the robot itself chooses a part too.
+    await parts.nth(8).click();
+    await page.waitForTimeout(2500);
+    const box = await page.locator('.bench-stage').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.locator('.bench-parts [aria-pressed="true"]').waitFor({ timeout: 8000 });
+    await page.locator('.bench-slide input').fill('0');
+    await page.keyboard.press('Escape');
+    await page.locator('.bench').waitFor({ state: 'detached' });
+  },
+
+  async 'bench-without'(ctx) {
+    const page = await ctx.open('ar', { mobile: true, hash: '#take-apart', prepare: c => c.addInitScript(no3D) });
+    await page.locator('.bench-stage img').waitFor();
+    await page.locator('.bench-parts button').first().click();
+    await page.locator('.bench-card h3').waitFor();
+    ctx.expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page scrolls sideways');
+  },
+
+  // A link to the half minute skips the film; its projects open their exhibits.
+  async quick(ctx) {
+    const page = await ctx.open('en', { film: true, hash: '#30-seconds' });
+    await page.locator('.quick-best li').first().waitFor();
+    ctx.expect(await page.locator('.film').count() === 0, 'the film plays first');
+    ctx.expect(await page.locator('.quick-best li').count() === 3, 'there are not three projects');
+    const links = await page.locator('.quick-actions a').evaluateAll(els => els.map(el => el.getAttribute('href')));
+    ctx.expect(links.length === 4 && links.every(h => /^(https:|mailto:)/.test(h)), `links: ${links}`);
+    const title = await page.locator('.quick-text b').first().innerText();
+    await page.locator('.quick-best button').first().click();
+    await page.locator('.exhibit-room').waitFor();
+    ctx.expect((await page.locator('.exhibit-room').innerText()).includes(title), 'the wrong exhibit opened');
+    ctx.expect(await page.locator('.quick').count() === 0, 'the half minute stayed open');
+  },
+
+  async 'quick-back'(ctx) {
+    const page = await ctx.open('ar', { mobile: true });
+    await page.locator('.hero-quick').click();
+    await page.locator('.quick-best li').first().waitFor();
+    ctx.expect(await page.locator('.quick').evaluate(el => el.scrollWidth <= el.clientWidth), 'it scrolls sideways');
+    await page.goBack();
+    await page.locator('.quick').waitFor({ state: 'detached' });
+  },
+
+  // A real video shows in its exhibit only once there is one.
+  async video(ctx) {
+    const page = await ctx.open('en', { hash: '#exhibit-p1782930214093' });
+    await page.locator('.exhibit-room').waitFor();
+    ctx.expect(await page.locator('.room-video').count() === 0, 'an empty place for a video shows');
+    ctx.expect(await page.locator('.exhibit-room .robot-door').count() > 0, 'the robot cannot be taken apart from its exhibit');
+    const withVideo = url => c => c.addInitScript(([draft]) => localStorage.setItem('arch_museum_projects_v2', draft), [draftWith(url)]);
+    const tube = await ctx.open('en', { hash: '#exhibit-p1782930214093', prepare: withVideo('https://youtu.be/abcdefghijk') });
+    await tube.route(/youtube/, r => r.fulfill({ status: 200, contentType: 'text/html', body: '' }));
+    ctx.expect(await tube.locator('.room-video iframe').count() === 0, 'YouTube loads before it is asked for');
+    await tube.locator('.match-video--shut').click();
+    ctx.expect((await tube.locator('.room-video iframe').getAttribute('src')).includes('/embed/abcdefghijk'), 'the wrong video');
+    const file = await ctx.open('en', { hash: '#exhibit-p1782930214093', prepare: withVideo('videos/match.mp4') });
+    ctx.expect((await file.locator('.room-video video').getAttribute('src')) === '/digital-museum/videos/match.mp4', 'the video file has the wrong address');
+  },
+
   // Photos arrive under gold leaf and end as the plain, sharp <img>.
   async 'pictures-leaf'(ctx) {
     const page = await ctx.open('en', { stage: true, prepare: noteCovered });
@@ -681,7 +866,7 @@ const CHECKS = {
       status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="teal"/></svg>',
     })) });
     const sel = '#gallery .pcard .frame';
-    await other.evaluate(q => { const img = document.querySelector(`${q} img`); img.loading = 'eager'; img.src = 'http://photos.test/a.svg'; }, sel);
+    await other.evaluate(q => { const img = document.querySelector(`${q} img`); img.loading = 'eager'; img.removeAttribute('srcset'); img.src = 'http://photos.test/a.svg'; }, sel);
     await other.waitForTimeout(1500);
     await centre(other, sel);
     await other.waitForFunction(q => {
@@ -766,6 +951,21 @@ async function wallCheck(ctx, lang, forwardKey) {
   ctx.expect(await wall.count() === 0, `${lang}: wall still open after Escape`);
   const back = await page.evaluate(() => document.activeElement?.classList.contains('frame-open') && !!document.activeElement.closest('.vol-wall'));
   ctx.expect(back, `${lang}: focus did not return to the photo`);
+}
+
+// Runs in the page: a browser that can draw flat pictures but nothing in 3D.
+function no3D() {
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); };
+}
+
+// The museum's data with a video on the sumo robot, saved the way the editor
+// saves a draft (src/context/MuseumContext.jsx).
+function draftWith(video) {
+  const { INITIAL_PROJECTS: p, INITIAL_TIMELINE: t, SITE_SETTINGS: s, INITIAL_TESTIMONIALS: te, INITIAL_VOLUNTEERING: v } = DATA;
+  let h = 5381;
+  for (const c of JSON.stringify({ p, t, s, te, v }).split('')) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return JSON.stringify({ baseSig: (h >>> 0).toString(36), projects: p.map(x => (x.id === 'p1782930214093' ? { ...x, video } : x)) });
 }
 
 // Puts the element's middle at the viewport's middle (or as close as the

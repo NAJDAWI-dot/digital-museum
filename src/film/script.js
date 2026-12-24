@@ -38,7 +38,8 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
     line(0.257, 0.318, 'motors'),
     line(0.522, 0.57, 'search'),
     line(0.578, 0.628, 'attack'),
-    line(0.655, 0.697, 'out'),
+    // With a real match on film, this is the moment to offer it.
+    { ...line(0.655, 0.697, 'out', exhibit(SUMO)?.video ? exhibit(SUMO) : undefined), action: 'film.real' },
     line(0.79, 0.848, 'museum'),
     line(0.911, 0.943, 'vaccine', exhibit(VACCINE)),
     ...web.map((p, i) => {

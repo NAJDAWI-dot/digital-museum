@@ -38,6 +38,23 @@ export const markSeen = () => {
   }
 };
 
+// The visitor's choice of the lighter picture, for the film and the match.
+const LIGHT = 'museum_film_light';
+export const wantsLight = () => {
+  try {
+    return localStorage.getItem(LIGHT) === '1';
+  } catch {
+    return false;
+  }
+};
+export const keepLight = (on) => {
+  try {
+    localStorage.setItem(LIGHT, on ? '1' : '0');
+  } catch {
+    /* private mode */
+  }
+};
+
 export function opensWithFilm() {
   if (window.location.hash || prefersCalm() || seen()) return false;
   const net = navigator.connection;

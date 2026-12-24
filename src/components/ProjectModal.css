@@ -235,3 +235,6 @@ a.modal-collab-name:hover { color: var(--gold); }
   .modal-actions { flex-direction: column; width: 100%; }
   .modal-btn { justify-content: center; width: 100%; padding: 1rem 1.5rem; }
 }
+
+/* The exhibit filmed for real */
+.room-video { max-width: 860px; margin-inline: auto; }

@@ -25,6 +25,13 @@ trackpad a faint torch follows the pointer.
   the page's background sinks through it as you scroll. It brightens while you
   move and dims when you stop to read. A **lift** at the side (a dial on phones)
   shows the room you are in and rides to any other.
+- **Three rooms over the page** (`src/rooms/`), each with its own link:
+  `#drive` puts robot 311 in the visitor's hands for a best-of-three sumo match
+  (keys or thumb; the picture is `src/drive/arena.js`, the physics
+  `src/drive/physics.js`), `#take-apart` is the same robot in pieces with what
+  each part does and why it is there, and `#30-seconds` is the whole portfolio
+  on one page, for a CV or a message. Its three projects are `BEST` in
+  `src/rooms/Quick.jsx`.
 - **Living photos** (`src/stage/pictures.js`): every photo arrives under gold
   leaf that turns over into the picture, ripples like water under the pointer
   and billows when the page scrolls fast. In the photo viewer it breaks into
@@ -111,6 +118,11 @@ The showroom shows a real model for the sumo robot and the vaccine box
 (`MODELS` in `src/components/Showroom.jsx`), web projects on screens, and every
 other exhibit as a framed photo. Each skill in `src/data/skills.js` has an
 object in `src/stage/parts.js`; a skill without one is simply left off the bench.
+
+Photos are kept full size in `public/images/`; each build makes the smaller
+copies that pages actually load (`scripts/light-photos.mjs`). An exhibit with a
+`video` (a YouTube link, or a link to an .mp4, set under Media in the editor)
+shows it in its room, and the film offers the sumo robot's after the match.
 
 The film stays closed for visitors who prefer reduced motion or save data, on
 devices without a graphics card, and for links to an exhibit. It plays once per

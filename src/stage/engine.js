@@ -91,7 +91,9 @@ function createEngine() {
   function hitTest(v) {
     if (!v.scene?.targets?.length) return null;
     ray.setFromCamera(point.set(v.pointer.x, v.pointer.y), v.scene.camera);
-    let o = ray.intersectObjects(v.scene.targets, true)[0]?.object;
+    const hit = ray.intersectObjects(v.scene.targets, true)[0];
+    if (v.scene.pick) return hit ? v.scene.pick(hit) : null;
+    let o = hit?.object;
     while (o && o.userData.pick === undefined) o = o.parent;
     return o ? o.userData.pick : null;
   }
@@ -161,11 +163,12 @@ function createEngine() {
   };
 
   // What the visitor can see: the photo viewer covers an open exhibit, which
-  // covers the museum, and the film covers everything.
+  // covers the museum, the rooms opened over the page cover both, and the film
+  // covers everything.
   const front = () =>
     document.hidden || document.querySelector('.site-wrapper[inert]')
       ? null
-      : (document.querySelector('.gallery-wall') ?? document.querySelector('.exhibit-room') ?? document);
+      : (document.querySelector('.gallery-wall') ?? document.querySelector('.over') ?? document.querySelector('.exhibit-room') ?? document);
   let seen = null;
   function frame(ms) {
     raf = 0;
@@ -250,8 +253,9 @@ function createEngine() {
   /**
    * Puts an exhibit on a canvas.
    * @param make  async (kit) => { scene, camera, pose(state, pointer), targets?, exposure?,
-   *                rest?(rect, pointer, now): true when there is nothing to draw, dispose?() }
-   * @param on    { ready, fail, pick(id), drag: may be turned by hand,
+   *                rest?(rect, pointer, now): true when there is nothing to draw,
+   *                pick?(hit): the id of what was tapped, if targets don't carry it, dispose?() }
+   * @param on    { ready, fail, pick(id), drag: may be turned by hand ('free': tilted too),
    *                backdrop: fills the window behind the page,
    *                surface: selector of the element around the canvas that feels
    *                the pointer for it, now: build at once }
@@ -264,7 +268,7 @@ function createEngine() {
       on,
       hung: performance.now(),
       paint: canvas.getContext('2d'),
-      state: { px: 0, py: 0, turn: 0, seen: 0, held: false },
+      state: { px: 0, py: 0, turn: 0, tilt: 0, seen: 0, held: false },
       pointer: { x: 0, y: 0, inside: false, moved: false },
       spin: 0,
       drag: null,
@@ -300,8 +304,9 @@ function createEngine() {
       if (!v.drag) return;
       const step = (e.clientX - v.drag.x) / r.width,
         gap = Math.max(8, e.timeStamp - v.drag.at) / 1000;
-      v.drag.far += Math.abs(e.clientX - v.drag.x);
-      Object.assign(v.drag, { x: e.clientX, at: e.timeStamp });
+      v.drag.far += Math.hypot(e.clientX - v.drag.x, e.clientY - v.drag.y);
+      if (on.drag === 'free') v.state.tilt = clamp(v.state.tilt + (e.clientY - v.drag.y) / r.height, -0.5, 0.5);
+      Object.assign(v.drag, { x: e.clientX, y: e.clientY, at: e.timeStamp });
       if (on.drag) {
         v.state.turn += step;
         v.spin = v.spin * 0.6 + clamp(step / gap, -1.6, 1.6) * 0.4;
@@ -319,7 +324,7 @@ function createEngine() {
     listen('pointerdown', (e) => {
       if (e.button) return;
       aim(e);
-      v.drag = { x: e.clientX, at: e.timeStamp, far: 0 };
+      v.drag = { x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 };
       v.spin = 0;
       if (on.drag) canvas.setPointerCapture(e.pointerId);
     });
