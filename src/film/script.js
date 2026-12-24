@@ -1,9 +1,10 @@
 // Turns the museum's own data into what the film shows, so an edit in the
 // editor reaches the film too.
 import { SCREENS, screenSpan, yearSpan } from './cut';
-import { isRealLink, resolveAsset } from '../lib/assets';
+import { isRealLink, photoAt } from '../lib/assets';
 
 const SUMO = 'p1782930214093';
+const SUMO_2 = 'p1790362723639';
 const VACCINE = 'p1783455970646';
 
 // Who recorded what is heard; the licences ask for the first two names.
@@ -16,6 +17,8 @@ const unique = (names) => {
 
 export function writeScript({ projects, timeline, volunteering, settings }, t) {
   const exhibit = (id) => projects.find((p) => p.id === id);
+  // A sumo match on film, whichever of the robots fought it.
+  const match = [exhibit(SUMO), exhibit(SUMO_2)].find((p) => p?.video);
   const shown = projects.filter((p) => p.coverImage);
   const web = shown.filter((p) => p.category === 'Web Application').slice(0, SCREENS.length);
   const built = shown.filter((p) => p.category !== 'Web Application');
@@ -23,7 +26,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
   const second = built
     .filter((p) => p.screenshots?.some((s) => s !== p.coverImage))
     .map((p) => ({ ...p, coverImage: p.screenshots.find((s) => s !== p.coverImage) }));
-  const frame = (p) => ({ src: resolveAsset(p.coverImage), title: p.title });
+  const frame = (p) => ({ src: photoAt(p.coverImage, 1280), title: p.title });
 
   const line = (from, to, key, project) => ({
     from,
@@ -38,7 +41,8 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
     line(0.257, 0.318, 'motors'),
     line(0.522, 0.57, 'search'),
     line(0.578, 0.628, 'attack'),
-    line(0.655, 0.697, 'out'),
+    // With a real match on film, this is the moment to offer it.
+    { ...line(0.655, 0.697, 'out', match), action: 'film.real' },
     line(0.79, 0.848, 'museum'),
     line(0.911, 0.943, 'vaccine', exhibit(VACCINE)),
     ...web.map((p, i) => {
@@ -61,7 +65,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
       prints: volunteering
         .filter((v) => v.photos?.length)
         .slice(0, 10)
-        .map((v) => ({ src: resolveAsset(v.photos[0]), title: v.eventTitle || v.title })),
+        .map((v) => ({ src: photoAt(v.photos[0], 960), title: v.eventTitle || v.title })),
     },
     says,
     years: timeline.slice(0, 6).map((e, i, all) => {

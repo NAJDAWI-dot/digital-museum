@@ -8,5 +8,7 @@
 .stage3d.is-ready { opacity: 1; }
 /* Sideways drags turn the exhibit; up and down still scrolls the page. */
 .stage3d--drag { touch-action: pan-y; cursor: grab; }
+/* Turned any way: this one takes the whole drag. */
+.stage3d--free { touch-action: none; }
 .stage3d--drag:active { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .stage3d { transition: none; } }

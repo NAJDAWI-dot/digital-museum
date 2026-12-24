@@ -88,6 +88,87 @@ export async function hero(kit, { portrait }) {
   };
 }
 
+// ---------- take it apart: the robot in the visitor's hands ----------
+// live.current: { part: key | null, apart: 0..1 }
+const PART_OF = { shell: 'body', chassis: 'body', wheelsL: 'wheels', wheelsR: 'wheels', motorsL: 'motors', motorsR: 'motors' };
+export async function bench(kit, _, live) {
+  const { scene, camera, lamp } = set(30);
+  const bot = await kit.robot();
+  lamp(0xfff0dc, 95, 2.5, 9, 5, 0.5);
+  lamp(0x9db8ff, 60, -6, 4, -6, 0.6);
+  lamp(0xffd9b0, 30, 6, 2.5, 5, 0.6);
+  scene.add(new THREE.HemisphereLight(0xffe9cf, 0x1a120a, 0.5));
+  const turner = new THREE.Group();
+  scene.add(turner);
+  const floor = pool(7, 0xffc070, 0.16);
+  floor.position.y = -1.7;
+  scene.add(floor);
+  // While one part is looked at, the others step back into the dark. Materials
+  // are shared between parts, so each gets a dark twin to wear meanwhile.
+  const twins = new Map(),
+    pieces = [];
+  for (const [name, g] of Object.entries(bot.parts))
+    g.traverse((m) => {
+      if (!m.isMesh) return;
+      if (!twins.has(m.material)) {
+        const dark = m.material.clone();
+        dark.color.multiplyScalar(0.1);
+        dark.envMapIntensity = 0.25;
+        dark.emissiveIntensity = 0;
+        twins.set(m.material, dark);
+      }
+      pieces.push({ m, key: PART_OF[name] ?? name, own: m.material, dark: twins.get(m.material) });
+    });
+  const wear = (part) => {
+    for (const p of pieces) p.m.material = !part || p.key === part ? p.own : p.dark;
+  };
+  const box = new THREE.Box3(),
+    one = new THREE.Box3(),
+    mid = new THREE.Vector3(),
+    look = new THREE.Vector3(),
+    span = new THREE.Vector3();
+  let apart = 0,
+    near = 0,
+    side = -0.6,
+    idle = 0,
+    worn;
+  return {
+    scene,
+    camera,
+    targets: [bot.root],
+    pick: ({ object }) => pieces.find((p) => p.m === object)?.key ?? null,
+    dispose: () => wear(null),
+    pose(s) {
+      const { part, apart: goal } = live.current,
+        soft = s.calm ? 1 : ease(s.dt, 4);
+      apart = lerp(apart, goal, soft);
+      near = lerp(near, part ? 1 : 0, soft);
+      if (!s.held && !part) idle += s.dt * 0.18;
+      side = -0.6 + idle + s.turn * 4.5;
+      stand(bot, turner, { y: -0.75 - apart * 0.55, turn: 0, apart, eyes: 0.5 + apart });
+      turner.rotation.set(0.12 + s.tilt * 1.6, side, 0, 'XYZ');
+      if (worn !== part) wear((worn = part));
+      turner.updateMatrixWorld(true);
+      mid.set(0, 0.1, 0);
+      if (part) {
+        // Both sides' wheels and motors: look at the nearer side.
+        box.makeEmpty();
+        for (const p of pieces) if (p.key === part) box.union(one.setFromObject(p.m));
+        box.getCenter(mid);
+        box.getSize(span);
+      }
+      look.lerp(mid, s.calm ? 1 : ease(s.dt, 5));
+      const wide = Math.max(1, 1.12 / s.aspect),
+        whole = (8.6 + apart * 2.6) * wide,
+        close = part ? Math.max(4.6, Math.max(span.x, span.y, span.z) * 2.5) * wide : whole;
+      const far = lerp(camera.userData.far ?? whole, close, soft);
+      camera.userData.far = far;
+      camera.position.set(look.x * near * 0.9, look.y * near + 1.1, far);
+      camera.lookAt(look.x * near, look.y * near + (1 - near) * 0.05, look.z * near * 0.4);
+    },
+  };
+}
+
 // ---------- between rooms: walk through a vaulted doorway ----------
 const DOOR = { half: 2.5, spring: 3.1 };
 function archway(flat) {

@@ -1,0 +1,46 @@
+.drive { overflow: hidden; background: #060504; user-select: none; -webkit-user-select: none; }
+.drive-view { position: absolute; inset: 0; touch-action: none; }
+.drive-view canvas { display: block; width: 100%; height: 100%; }
+.drive-view[data-phase="load"] canvas { opacity: 0; }
+.drive-view canvas { transition: opacity 0.8s; }
+
+.drive-top { position: absolute; inset-inline: 0; top: 0; pointer-events: none; }
+.drive-top button { pointer-events: auto; }
+.drive-score { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 16px; text-shadow: 0 0 10px #000, 0 0 3px #000; }
+.drive-score > span { display: inline-flex; align-items: center; gap: 10px; }
+.drive-score b { font-weight: 500; }
+.drive-dots { display: inline-flex; gap: 6px; }
+.drive-dots i { width: 11px; height: 11px; border: 1px solid var(--gold); border-radius: 50%; }
+.drive-dots i.is-won { background: var(--gold); box-shadow: 0 0 10px rgba(201, 169, 110, 0.7); }
+.drive-quality:not([aria-pressed="true"]) { opacity: 0.65; }
+.drive-quality:disabled { visibility: hidden; }
+
+.drive-call { position: absolute; inset-inline: 0; top: 19vh; text-align: center; pointer-events: none; }
+.drive-call p { font-size: clamp(54px, 9vw, 120px); line-height: 1; text-shadow: 0 0 34px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.6); animation: drive-call 0.4s var(--ease-smooth); }
+.drive-call small { display: block; margin-bottom: 0.3em; font-size: clamp(20px, 2.2vw, 28px); color: var(--gold-light); }
+.drive-go { animation: drive-go 1.1s var(--ease-smooth) forwards !important; }
+@keyframes drive-call { from { opacity: 0; transform: scale(1.25); } }
+@keyframes drive-go { 0% { opacity: 0; transform: scale(1.25); } 25%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; visibility: hidden; } }
+.drive-hint { position: absolute; inset-inline: 0; bottom: max(24px, env(safe-area-inset-bottom)); padding-inline: 20px; text-align: center; color: var(--mist); text-shadow: 0 0 8px #000, 0 0 3px #000; pointer-events: none; }
+
+.drive-stick { position: absolute; width: 124px; height: 124px; margin: -62px; border: 1px solid rgba(201, 169, 110, 0.55); border-radius: 50%; background: rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.drive-stick i { position: absolute; inset: 34px; border-radius: 50%; background: var(--gold); opacity: 0.85; }
+
+.for-thumbs { display: none; }
+@media (pointer: coarse) { .for-thumbs { display: inline; } .for-keys { display: none; } }
+
+.drive-card {
+  isolation: isolate; position: absolute; inset-inline-start: max(6vw, 20px); bottom: max(9vh, 40px); width: min(480px, calc(100vw - 40px));
+}
+.drive-card::before { content: ""; position: absolute; inset: -90px -150px -130px; z-index: -1; background: radial-gradient(closest-side, rgba(6, 5, 4, 0.88), rgba(6, 5, 4, 0.72) 55%, transparent); }
+.drive-card h2 { font-size: clamp(38px, 5vw, 66px); font-weight: 500; line-height: 1.04; text-wrap: balance; }
+.drive-card p { margin-top: 12px; font-size: 17px; line-height: 1.5; color: var(--mist); }
+.drive-card .drive-with { color: var(--gold-light); }
+.drive-card .drive-final { font-size: 44px; line-height: 1; color: var(--gold-light); }
+.drive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 44px; margin-top: 22px; }
+.drive-load { width: 180px; height: 1px; background: rgba(240, 237, 232, 0.2); }
+.drive-load i { display: block; height: 100%; background: var(--gold); transform-origin: left; transition: transform 0.3s; }
+[dir="rtl"] .drive-load i { transform-origin: right; }
+@media (min-width: 821px) { .drive-card { width: min(480px, 37vw); } }
+@media (max-width: 640px) { .drive-score { flex-direction: column; } .drive-score > span { justify-content: space-between; } }
+@media (prefers-reduced-motion: reduce) { .drive-call p, .drive-go { animation: none !important; } .drive-go { opacity: 0; } }

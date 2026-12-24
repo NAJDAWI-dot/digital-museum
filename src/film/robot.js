@@ -85,9 +85,30 @@ export async function loadModel(path, manager, materialFor) {
   return out;
 }
 
+// Parts a shape in two: a triangle is taken when all its corners are wanted.
+function cut(geo, want) {
+  const p = geo.attributes.position,
+    halves = [[], []];
+  for (let i = 0; i < p.count; i += 3) {
+    const corners = [i, i + 1, i + 2];
+    halves[corners.every((n) => want(p.getY(n) + FLOOR * K, p.getZ(n))) ? 0 : 1].push(...corners);
+  }
+  const [taken, left] = halves.map((list) => {
+    const g = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(geo.attributes)) {
+      const out = new Float32Array(list.length * a.itemSize);
+      list.forEach((from, to) => out.set(a.array.subarray(from * a.itemSize, (from + 1) * a.itemSize), to * a.itemSize));
+      g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
+    }
+    return g;
+  });
+  return { taken, left };
+}
+
 const OFFSET = {
   // where each group floats to when the robot comes apart
   chassis: [0, 0, 0],
+  blade: [0, 0, 0], // cut from the chassis, so it can be told apart from it
   shell: [0, 2.2, -0.2],
   sensors: [0, 0.5, 1.05],
   battery: [0, 1.75, 0.1],
@@ -152,6 +173,16 @@ export async function loadRobot(manager, { worn = false } = {}) {
     if (g === 'line') return m === '9c9c9c' ? print : chip;
     return paint[m] || steel;
   });
+
+  const base = meshes.find((m) => m.name === 'chassis__9c9c9c'),
+    front = base && cut(base.geometry, (y, z) => z > 0.98 && y < 0.3);
+  if (front) {
+    const blade = new THREE.Mesh(front.taken, base.material);
+    blade.name = 'blade__9c9c9c';
+    blade.castShadow = blade.receiveShadow = true;
+    base.geometry = front.left;
+    meshes.push(blade);
+  }
 
   const root = new THREE.Group(),
     parts = {},
@@ -233,6 +264,7 @@ export async function loadRobot(manager, { worn = false } = {}) {
   };
   return {
     root,
+    parts,
     lensMaterial: lens,
     anchors: {
       blade: anchor('chassis', -70, -102, -54),
@@ -287,6 +319,11 @@ export function buildRival() {
   blade.rotation.x = 0.62;
   g.add(blade);
   for (const x of [-0.8, 0.8]) g.add(box(0.05, 0.3, 0.3, dark, x, 0.34, 0.82, 0.012));
+  // The axle lies along y before the wheel is laid on its side, so turning y rolls it.
+  const wheels = [];
+  g.userData.roll = (left, right) => {
+    for (const w of wheels) w.rotation.y = -(w.position.x > 0 ? left : right);
+  };
   for (const x of [-1, 1])
     for (const z of [-0.6, 0.45]) {
       const w = new THREE.Group(),
@@ -300,8 +337,10 @@ export function buildRival() {
         hole.position.set(Math.cos(a) * 0.125, 0, Math.sin(a) * 0.125);
         w.add(hole);
       }
+      w.rotation.order = 'ZYX';
       w.rotation.z = Math.PI / 2;
       w.position.set(x * 0.97, 0.33, z);
+      wheels.push(w);
       g.add(w);
     }
   g.traverse((o) => {

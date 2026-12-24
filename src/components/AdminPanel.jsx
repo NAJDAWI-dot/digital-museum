@@ -22,7 +22,7 @@ const EMPTY = {
   tech: [], color: '#1a1a2e', accentColor: '#c9a96e',
   link: '#', repo: '#', featured: false, status: 'Live',
   coverImage: '', screenshots: [], collaborators: [], instructor: null,
-  model: '', audio: '', narrationScript: '', audioTimestamps: [],
+  model: '', video: '', audio: '', narrationScript: '', audioTimestamps: [],
 };
 
 const CATEGORIES = ['Engineering', 'Web Application', 'Website', 'Application'];
@@ -360,6 +360,11 @@ function ProjectForm({ project, onSave, onCancel, voiceId }) {
                   maxSizeMB={25}
                 />
               </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label mono" htmlFor="f-video">Video of the real thing</label>
+              <input id="f-video" className="admin-input" value={form.video || ''} onChange={e => set('video', e.target.value.trim())} placeholder="YouTube link, or a link to an .mp4 file" />
             </div>
 
             <NarrationGenerator

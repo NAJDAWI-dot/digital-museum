@@ -389,7 +389,59 @@ export function createSound(screens = SCREENS.length, { makeContext = () => new 
     last = p;
   }
 
+  // The match a visitor drives: the same motors and blows, placed by what
+  // happens instead of by the film. robots: { at, speed, skid, air } each.
+  function match({ us, rival, push, camera }) {
+    if (!ctx || !beds) return;
+    const now = ctx.currentTime,
+      dt = clamp(now - lastTime, 0.004, 0.2);
+    lastTime = now;
+    listen(camera, dt);
+    glide(hallSend.gain, 0.42, 0.2);
+    glide(beds.air.gain, 0.05, 0.4);
+    glide(beds.hum.gain, 0.003, 0.4);
+    const speed = clamp(us.speed / 9, 0, 1.5),
+      run = smooth(speed, 0.01, 0.16);
+    [beds.left, beds.right].forEach((v, i) => {
+      if (!v) return;
+      glide(v.src.playbackRate, (0.5 + speed * 0.62) * (1 - push * 0.14) * (i ? 1.021 : 0.987), 0.05);
+      glide(v.gain.gain, run * (0.12 + speed * 0.17 + push * 0.1), 0.05);
+      glide(v.tone.frequency, 1600 + speed * 4200 + push * 3000, 0.06);
+      place(v.spot, us.at);
+    });
+    if (beds.gears) {
+      glide(beds.gears.src.playbackRate, 0.6 + speed * 0.4, 0.06);
+      glide(beds.gears.gain.gain, run * (0.07 + push * 0.16), 0.06);
+      place(beds.gears.spot, us.at);
+    }
+    if (beds.rival) {
+      const theirs = clamp(rival.speed / 9, 0, 1.5);
+      glide(beds.rival.gain.gain, smooth(theirs, 0.01, 0.16) * 0.18, 0.06);
+      glide(beds.rival.src.playbackRate, 0.45 + theirs * 0.6, 0.06);
+      place(beds.rival.spot, rival.at);
+    }
+    glide(beds.skid.gain, clamp(us.skid / 3, 0, 1) * 0.1, 0.05);
+    if (push > 0.3 && now > rattle) {
+      rattle = now + vary(0.11, 0.5);
+      hit(['metal1', 'metal2', 'metal3'], vary(0.2, 0.5), us.at, vary(1.05, 0.25));
+    }
+  }
+
   return {
+    match,
+    /** A blow, `hard` 0..1, or a robot landing on the floor. */
+    strike(kind, at, hard = 1) {
+      if (!ctx) return;
+      if (kind === 'land') {
+        hit('drop', 2 * hard, at, 0.75);
+        hit('crash', 1.4 * hard, at, 0.75);
+        hit('metal1', 0.8 * hard, at, 0.8, 0.12);
+      } else {
+        hit('crash', 1.6 * hard, at, 0.85);
+        hit('ring2', 0.9 * hard, at, 0.8);
+        hit('metal2', 1.1 * hard, at, vary(0.75, 0.1), 0.02);
+      }
+    },
     // Resolves to whether sound is now on; browsers may refuse.
     async set(on) {
       if (!on && !ctx) return false;

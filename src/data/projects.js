@@ -12,7 +12,7 @@ export const INITIAL_PROJECTS = [
       "problem": "Win national sumo matches: find the opponent fast and never leave the ring.",
       "built": "A robot with a custom PCB, a spring-loaded push mechanism and a 7-sensor array (5× JS40, 2× ML2).",
       "role": "",
-      "result": ""
+      "result": "Reached the top 32 of the national Sumo Contest."
     },
     "tech": [],
     "color": "#1a1a2e",
@@ -22,6 +22,7 @@ export const INITIAL_PROJECTS = [
     "featured": true,
     "status": "Live",
     "coverImage": "images/x-8712cc5daf83.jpg",
+    "video": "videos/sumo-robot-2-match.mp4",
     "screenshots": [
       "images/x-054f667fb517.jpg",
       "images/x-c29c6f73edbf.jpg",
@@ -317,7 +318,14 @@ export const INITIAL_PROJECTS = [
     "featured": false,
     "status": "Beta",
     "coverImage": "images/p1797113400000-cover.jpg",
-    "screenshots": [],
+    "screenshots": [
+      "images/p1797113400000-shot-1.webp",
+      "images/p1797113400000-shot-2.webp",
+      "images/p1797113400000-shot-3.webp",
+      "images/p1797113400000-shot-4.webp",
+      "images/p1797113400000-shot-5.webp",
+      "images/p1797113400000-shot-6.webp"
+    ],
     "collaborators": [],
     "instructor": null
   },
@@ -332,7 +340,7 @@ export const INITIAL_PROJECTS = [
       "problem": "Vaccines must stay at 2–8°C on Jordan's last mile, where summers pass 43°C.",
       "built": "A cold box with dual-Peltier cooling, a PCM buffer, supercapacitor backup, RFID locking and a 30-day temperature log.",
       "role": "",
-      "result": "A working prototype for about 118 JOD in materials, designed to WHO's 43°C standard."
+      "result": "Finalist. A working prototype for about 118 JOD in materials, designed to WHO's 43°C standard."
     },
     "tech": [],
     "color": "#1a1a2e",
@@ -1362,7 +1370,7 @@ export const INITIAL_PROJECTS = [
       "problem": "Push opponents out of the ring while staying inside it.",
       "built": "An ESP32 robot with six 200 RPM motors, IR and line sensors, an aluminium chassis and a C++ state-machine strategy.",
       "role": "",
-      "result": ""
+      "result": "Reached the top 128 of Sumo Contest 2025."
     },
     "tech": [
       "ESP32 Microcontroller for real-time autonomous control and decision-making.",
@@ -1851,7 +1859,7 @@ export const INITIAL_PROJECTS = [
       "problem": "Older and mobility-limited people struggle to wash their hands and feet safely and on their own.",
       "built": "A portable, wheel-mounted station for washing hands and feet seated, in one basin, with no plumbing.",
       "role": "Co-designer with Mira Al-Fatafta and Abdallah Khresat, for HTU Engineering Design.",
-      "result": ""
+      "result": "Finalist."
     },
     "tech": [],
     "color": "#1a1a2e",
@@ -2157,7 +2165,7 @@ export const INITIAL_PROJECTS = [
       "problem": "Give students a hands-on way to learn sensor feedback and motor control.",
       "built": "An Arduino Nano robot that holds a set distance from a wall using IR sensors and N20 motors.",
       "role": "",
-      "result": ""
+      "result": "Finished in the top 8."
     },
     "tech": [
       "Arduino Nano",
@@ -2530,7 +2538,7 @@ export const INITIAL_PROJECTS = [
       "problem": "People with paralysis lose control of the affected parts of their body.",
       "built": "A system that captures brain signals, analyses them with AI and sends movement commands to a device.",
       "role": "",
-      "result": ""
+      "result": "First place overall in Jordan."
     },
     "tech": [],
     "color": "#1a1a2e",

@@ -42,7 +42,8 @@
     "cv": "Download CV",
     "highlights": "Watch the highlights",
     "scroll": "Scroll",
-    "catalogue": "Catalogue — {{exhibits}} exhibits · {{disciplines}} disciplines · est. 2023"
+    "catalogue": "Catalogue — {{exhibits}} exhibits · {{disciplines}} disciplines · est. 2023",
+    "quick": "In 30 seconds"
   },
   "highlights": {
     "eyebrow": "Showreel",
@@ -112,7 +113,9 @@
       "built": "What I built",
       "role": "My role",
       "result": "The result"
-    }
+    },
+    "video": "Filmed for real",
+    "playVideo": "Play the video"
   },
   "status": {
     "kicker": "Back of house",
@@ -127,13 +130,34 @@
     "back": "Back",
     "next": "Next",
     "finish": "Finish tour",
-    "featured": { "title": "Editor's Pick", "caption": "The centrepiece of the current collection. Tap the card for the full story." },
-    "gallery": { "title": "The Complete Collection", "caption": "Every exhibit in the archive — browse by discipline, open any card to read its plaque." },
-    "career": { "title": "Career Journey", "caption": "The path that built the museum, milestone by milestone." },
-    "volunteering": { "title": "Wing of Service", "caption": "Contributions beyond the exhibits — organizing, mentoring, giving back." },
-    "testimonials": { "title": "Visitor Remarks", "caption": "Words from the people who worked alongside the curator." },
-    "guestbook": { "title": "The Guestbook", "caption": "Leave a note before you go — every signature joins the permanent record." },
-    "contact": { "title": "The Curator's Desk", "caption": "Commission a work, offer a role, or simply say hello." }
+    "featured": {
+      "title": "Editor's Pick",
+      "caption": "The centrepiece of the current collection. Tap the card for the full story."
+    },
+    "gallery": {
+      "title": "The Complete Collection",
+      "caption": "Every exhibit in the archive — browse by discipline, open any card to read its plaque."
+    },
+    "career": {
+      "title": "Career Journey",
+      "caption": "The path that built the museum, milestone by milestone."
+    },
+    "volunteering": {
+      "title": "Wing of Service",
+      "caption": "Contributions beyond the exhibits — organizing, mentoring, giving back."
+    },
+    "testimonials": {
+      "title": "Visitor Remarks",
+      "caption": "Words from the people who worked alongside the curator."
+    },
+    "guestbook": {
+      "title": "The Guestbook",
+      "caption": "Leave a note before you go — every signature joins the permanent record."
+    },
+    "contact": {
+      "title": "The Curator's Desk",
+      "caption": "Commission a work, offer a role, or simply say hello."
+    }
   },
   "delight": {
     "achievement": "Achievement earned",
@@ -275,7 +299,9 @@
       "github": "GitHub",
       "linkedin": "LinkedIn",
       "cv": "Download CV"
-    }
+    },
+    "quality": "High picture quality",
+    "real": "See a real match"
   },
   "stage": {
     "hero": "Sumo robot 311 on a lit plinth",
@@ -301,5 +327,102 @@
     "career": "The Path",
     "volunteering": "Volunteering",
     "contact": "Contact"
+  },
+  "drive": {
+    "open": "Drive the robot",
+    "title": "Drive robot 311",
+    "how": "Push the rival off the ring. Get your blade into its side: from there it can hardly push back.",
+    "edge": "Your line sensors stop you at the white edge, so only the rival can put you out. First to two wins.",
+    "keys": "Drive with the arrow keys or W A S D",
+    "thumb": "Touch anywhere and drag your thumb to drive",
+    "loading": "The ring is being lit",
+    "start": "Start the match",
+    "again": "Play again",
+    "round": "Round {{n}}",
+    "go": "Go!",
+    "won": "The rival is out",
+    "lost": "You are out",
+    "youWin": "You win the match",
+    "rivalWins": "The rival wins the match",
+    "you": "You",
+    "rival": "Rival",
+    "score": "You {{us}}, rival {{rival}}",
+    "close": "Back to the museum",
+    "failed": "This device can't draw the ring in 3D."
+  },
+  "bench": {
+    "open": "Take it apart",
+    "title": "Take robot 311 apart",
+    "stage": "Sumo robot 311 in pieces",
+    "intro": "Drag the robot to turn it. Tap a part to see what it does and why it is there.",
+    "introFlat": "Choose a part to see what it does and why it is there.",
+    "why": "Why it is there:",
+    "list": "Parts of the robot",
+    "together": "Together",
+    "apart": "Apart",
+    "slider": "How far apart the robot is",
+    "close": "Back to the museum",
+    "parts": {
+      "blade": {
+        "name": "Blade",
+        "title": "Front blade",
+        "does": "Slides under the opponent's chassis to lift it and push.",
+        "why": "an opponent whose wheels are lifted loses its grip on the ring."
+      },
+      "sensors": {
+        "name": "Opponent sensors",
+        "title": "Three JS200XF infrared sensors",
+        "does": "Find the opponent. Three of them, spread across the front, cover a wide field.",
+        "why": "the sooner the opponent is found, the sooner the robot can attack."
+      },
+      "line": {
+        "name": "Line sensors",
+        "title": "Four QTR reflectance sensors",
+        "does": "Look down at the ring and spot its white edge. The robot then backs off and repositions.",
+        "why": "driving over the edge loses the match."
+      },
+      "brain": {
+        "name": "ESP32",
+        "title": "ESP32 microcontroller",
+        "does": "Reads every sensor and switches between searching, attacking, recovering at the edge and locking on. Programmed in C++.",
+        "why": "it is fast, reacts with little delay and has enough inputs and outputs for all the parts."
+      },
+      "drivers": {
+        "name": "Motor drivers",
+        "title": "Two BTS7960 motor drivers",
+        "does": "Turn the small signals of the ESP32 into the power the six motors need.",
+        "why": "motors draw very high current while pushing, and these can carry it."
+      },
+      "motors": {
+        "name": "Motors",
+        "title": "Six JSumo Titan motors",
+        "does": "One for every wheel, 200 RPM each.",
+        "why": "six motors share the load, for high torque and a strong push."
+      },
+      "wheels": {
+        "name": "Wheels",
+        "title": "Six JSumo wheels",
+        "does": "Put the push of the motors on the ring.",
+        "why": "they are made for grip, so the robot keeps pushing through a collision."
+      },
+      "battery": {
+        "name": "Battery",
+        "title": "12 V battery",
+        "does": "Powers the motors, the drivers and the ESP32.",
+        "why": "it keeps up with the high current of a fight."
+      },
+      "body": {
+        "name": "Body",
+        "title": "Aluminium body",
+        "does": "Holds everything together, low to the ground.",
+        "why": "aluminium is strong and light, and a low centre of gravity makes the robot hard to flip."
+      }
+    }
+  },
+  "quick": {
+    "title": "The museum in 30 seconds",
+    "role": "Electrical engineering student at HTU. Builds robots, embedded systems and web apps.",
+    "best": "Three projects to start with",
+    "close": "Back to the museum"
   }
 }

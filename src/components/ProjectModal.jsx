@@ -10,6 +10,8 @@ import ExhibitReel from './ExhibitReel';
 import ModelViewer from './ModelViewer';
 import AudioGuide from './AudioGuide';
 import GalleryWall from './GalleryWall';
+import MatchVideo from './MatchVideo';
+import RobotDoors from '../rooms/RobotDoors';
 import CuratorChat from './CuratorChat';
 import './ProjectModal.css';
 
@@ -185,6 +187,7 @@ export default function ProjectModal() {
                 alt={proj.title}
                 ratio="16 / 9"
                 loading="eager"
+                sizes="(max-width: 1200px) 96vw, 1200px"
                 onOpen={proj.coverImage ? () => setLightboxIdx(-1) : undefined}
                 label={t('cursor.view')}
               />
@@ -199,7 +202,15 @@ export default function ProjectModal() {
                     <AudioGuide key={proj.id} src={proj.audio} number={exhibitNumber} timestamps={proj.audioTimestamps} />
                   </div>
                 )}
+                <RobotDoors exhibit={proj.id} />
               </header>
+
+              {proj.video && (
+                <section className="room-section room-video">
+                  <h3 className="modal-heading serif">{t('modal.video')}</h3>
+                  <MatchVideo key={proj.id} src={proj.video} poster={proj.coverImage} title={`${proj.title} — ${t('modal.video')}`} />
+                </section>
+              )}
 
               <div className="room-column">
                 {/* Exhibit plaque — the 30-second read. Only filled lines show. */}

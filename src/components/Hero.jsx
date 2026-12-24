@@ -2,10 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useMuseum } from '../context/MuseumContext';
-import { resolveAsset, isRealLink } from '../lib/assets';
+import { photo, isRealLink } from '../lib/assets';
 import { incrementCount } from '../utils/counterApi';
 import { startTour } from './GuidedTour';
 import { playFilm } from '../film/gate';
+import { enterRoom } from '../rooms/rooms';
+import RobotDoors from '../rooms/RobotDoors';
 import Stage3D from '../stage/Stage3D';
 import { has3D } from '../stage/gate';
 import BrassPlaque from './BrassPlaque';
@@ -96,6 +98,11 @@ export default function Hero({ revealed = true }) {
                 </Magnetic>
                 <div className="hero-links">
                   <Magnetic strength={0.18}>
+                    <button type="button" className="hero-tour-link hero-quick mono" onClick={() => enterRoom('quick')}>
+                      {t('hero.quick')}
+                    </button>
+                  </Magnetic>
+                  <Magnetic strength={0.18}>
                     <button type="button" className="hero-tour-link hero-film mono" onClick={playFilm}>
                       {t('film.watch')}
                     </button>
@@ -139,7 +146,7 @@ export default function Hero({ revealed = true }) {
               {portrait ? (
                 <img
                   className="hero-portrait-img"
-                  src={resolveAsset(portrait)}
+                  {...photo(portrait, '(max-width: 768px) 120px, 380px')}
                   alt={t('hero.portraitAlt')}
                   width="480"
                   height="600"
@@ -155,6 +162,7 @@ export default function Hero({ revealed = true }) {
               <span className="serif hero-portrait-name">{t('hero.curatorName')}</span>
               <span className="mono hero-portrait-role">{t('hero.curatorRole')}</span>
             </figcaption>
+            {has3D() && <RobotDoors />}
           </motion.figure>
         </div>
       </motion.div>

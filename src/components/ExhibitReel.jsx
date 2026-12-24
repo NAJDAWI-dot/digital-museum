@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { resolveAsset, isRealLink } from '../lib/assets';
+import { photo, isRealLink } from '../lib/assets';
 import './ExhibitReel.css';
 
 /* Auto-generated cinematic slideshow for a project — built entirely from data
@@ -51,7 +51,7 @@ export default function ExhibitReel({ project, onClose }) {
   // Decode the next image ahead of its slide so crossfades never show a blank.
   useEffect(() => {
     const next = slides[idx + 1]?.img;
-    if (next) { const im = new Image(); im.src = resolveAsset(next); }
+    if (next) { const im = new Image(); Object.assign(im, photo(next, '100vw')); }
   }, [idx, slides]);
 
   return (
@@ -118,7 +118,7 @@ export default function ExhibitReel({ project, onClose }) {
             {slide.img && (
               <img
                 className="reel-img"
-                src={resolveAsset(slide.img)}
+                {...photo(slide.img, '100vw')}
                 alt=""
                 draggable="false"
               />

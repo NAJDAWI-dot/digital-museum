@@ -25,10 +25,11 @@ const LEFT_TAGS = ['blade', 'brain', 'line'],
  * @param show    { frames, screens, prints } to hang in the museum
  * @param calm    hold still frames instead of moving the camera
  * @param rtl     captions sit on the right, so subjects move left
+ * @param light   start with the lighter picture
  * @param on      { progress(0..1), playing(bool), frame({ p, whir, skid, apart, camera, calm }) for the soundtrack }
- * @returns       { start, play, pause, toggle, seek, hold, destroy }; hold freezes the picture
+ * @returns       { start, play, pause, toggle, seek, hold, light, destroy }; hold freezes the picture
  */
-export async function createFilm({ root, show, calm, rtl, signal, on }) {
+export async function createFilm({ root, show, calm, rtl, light = false, signal, on }) {
   const $ = (name) => root.querySelector(`[data-film="${name}"]`),
     all = (name) => [...root.querySelectorAll(`[data-film="${name}"]`)];
   const V = (x, y, z) => new THREE.Vector3(x, y, z),
@@ -73,7 +74,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
     const rigged = studio(renderer, RIG);
     scene.environment = rigged.texture;
 
-    // Pictures come from the site's own files at full size; the film needs far less.
+    // No picture needs more than this on the walls of the film.
     const most = lite ? 768 : 1280;
     const picture = async (src, done) => {
       try {
@@ -226,6 +227,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
 
     let W = 1,
       H = 1,
+      slow = 0,
       dpr = Math.min(devicePixelRatio, lite ? 1.5 : 1.75);
     const size = () => {
       W = view.clientWidth;
@@ -236,7 +238,19 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
       camera.aspect = W / H;
     };
     listen(window, 'resize', size);
-    size();
+    // The lighter picture, for machines that struggle: fewer pixels, and none
+    // of the lens, the side lamps' shadows, the glow or the floor's reflection.
+    const setLight = (less) => {
+      dpr = less ? Math.min(devicePixelRatio, 1) : Math.min(devicePixelRatio, lite ? 1.5 : 1.75);
+      lens.fine = !less;
+      hall.mirror.visible = lens.bloom.enabled = !less;
+      for (const l of [rim, warm]) {
+        l.shadow.intensity = less ? 0 : 1;
+        l.userData.drawn = '';
+      }
+      slow = 0;
+      size();
+    };
 
     const reveal = (el, o) => {
       if (!el) return;
@@ -489,7 +503,6 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
       born = 0,
       last = 0,
       skid = 0,
-      slow = 0,
       frames = 0,
       wheel = 0,
       raf = 0;
@@ -571,6 +584,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
     }
     undo.push(() => cancelAnimationFrame(raf));
 
+    setLight(light);
     draw(pose(0, 0, 0, 0), 0, 0.016); // compile the shaders before the curtain lifts
     return {
       destroy,
@@ -578,6 +592,7 @@ export async function createFilm({ root, show, calm, rtl, signal, on }) {
       play,
       pause,
       hold: () => cancelAnimationFrame(raf),
+      light: setLight,
       toggle: () => (playing ? pause() : play()),
       start() {
         born = last = performance.now();

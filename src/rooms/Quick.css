@@ -1,0 +1,27 @@
+.quick { background: radial-gradient(ellipse 70% 60% at 50% 0, #1d1710, #0a0907 70%); }
+.quick-kicker { color: var(--gold-light); }
+.quick-body { width: min(1160px, 100%); margin: 0 auto; padding: clamp(4px, 3vh, 34px) max(3vw, 16px) 40px; display: grid; gap: clamp(20px, 3.6vh, 40px); }
+.quick-who { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 32px; }
+.quick-who h2 { grid-column: 1 / -1; font-size: clamp(42px, 5.2vw, 72px); font-weight: 500; line-height: 1; }
+.quick-role { max-width: 52ch; font-size: 18px; line-height: 1.5; color: var(--mist); }
+.quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-best { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.2vw, 30px); list-style: none; }
+.quick-best button { display: grid; align-content: start; gap: 14px; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.quick-best img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(201, 169, 110, 0.35); transition: border-color 0.3s, filter 0.3s; filter: brightness(0.88); }
+.quick-best button:hover img, .quick-best button:focus-visible img { border-color: var(--gold); filter: none; }
+.quick-text { display: grid; gap: 6px; }
+.quick-text b { font-size: clamp(22px, 1.9vw, 27px); font-weight: 500; line-height: 1.12; }
+.quick-text span { font-size: 16px; line-height: 1.45; color: var(--mist); }
+.quick-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 16px clamp(16px, 2.2vw, 30px); padding-top: 20px; border-top: 1px solid rgba(201, 169, 110, 0.25); }
+.quick-skills dt { color: var(--gold-light); }
+.quick-skills dd { margin: 4px 0 0; line-height: 1.6; }
+[dir="rtl"] .quick-skills dd { text-align: right; }
+@media (max-width: 820px) {
+  .quick-who { grid-template-columns: 1fr; }
+  .quick-role { font-size: 16px; }
+  .quick-best { grid-template-columns: 1fr; gap: 14px; }
+  .quick-best button { grid-template-columns: 34vw 1fr; align-items: start; }
+  .quick-text b { font-size: 20px; }
+  .quick-text span { font-size: 15px; line-height: 1.4; }
+  .quick-skills { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,27 @@
+/* A room that opens over the page: the drive, the workbench, the half minute. */
+.over {
+  position: fixed; inset: 0; z-index: 56; /* above the film as it fades, below the preloader */
+  overflow: hidden auto; overscroll-behavior: contain;
+  background: #0a0907; color: var(--linen); outline: none;
+  animation: over-in 0.45s var(--ease-smooth);
+}
+@keyframes over-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .over { animation: none; } }
+.over .serif :is(span, bdi) { font-family: inherit; }
+
+.over-btn {
+  display: inline-grid; place-items: center; min-height: 44px; padding: 0 20px; white-space: nowrap;
+  font: 500 15px/1 var(--font-sans); color: var(--linen); text-decoration: none; cursor: pointer;
+  background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(201, 169, 110, 0.5); border-radius: 999px;
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
+}
+[lang="ar"] .over-btn { font-family: var(--font-sans-ar); }
+.over-btn:hover { border-color: var(--gold); background: rgba(201, 169, 110, 0.15); }
+.over-btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.over-btn--main { background: var(--gold); border-color: var(--gold); color: #120d05; }
+.over-btn--main:hover { background: var(--gold-light); }
+.over-btn--round { width: 44px; padding: 0; flex: none; font-size: 20px; }
+.over-btn--round[aria-pressed="true"] { color: var(--gold-light); border-color: var(--gold); }
+.over-btn--round.is-text { font-size: 13px; letter-spacing: 0.04em; }
+.over-top { display: flex; align-items: center; gap: 10px; padding: 14px max(3vw, 16px); }
+.over-top > :first-child { margin-inline-end: auto; }

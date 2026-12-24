@@ -48,7 +48,7 @@ export default function Stage3D({ name, data, live, label, drag = false, backdro
       role="img"
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={`stage3d ${drag ? 'stage3d--drag' : ''} ${state === 'ready' ? 'is-ready' : ''} ${className}`}
+      className={`stage3d ${drag ? 'stage3d--drag' : ''} ${drag === 'free' ? 'stage3d--free' : ''} ${state === 'ready' ? 'is-ready' : ''} ${className}`}
     />
   );
 }

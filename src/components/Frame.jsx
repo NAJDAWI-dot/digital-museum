@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { resolveAsset } from '../lib/assets';
+import { photo } from '../lib/assets';
 import Stage3D from '../stage/Stage3D';
 import './Frame.css';
 
@@ -18,6 +18,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export default function Frame({
   src, alt = '', ratio = '4 / 3', caption, onOpen, label,
   loading = 'lazy', className = '', background, children,
+  sizes = '(max-width: 760px) 92vw, 640px', // how wide it hangs, for the lightest copy that will do
 }) {
   // Under a mouse, the frame turns towards the pointer like a thing with depth.
   const ref = useRef(null);
@@ -34,7 +35,7 @@ export default function Frame({
 
   const picture = (
     <span className="frame-window" style={{ aspectRatio: ratio, background: src ? undefined : background }}>
-      {src && <img ref={imgRef} className="frame-img" src={resolveAsset(src)} alt={alt} loading={loading} decoding="async" />}
+      {src && <img ref={imgRef} className="frame-img" {...photo(src, loading === 'lazy' ? `auto, ${sizes}` : sizes)} alt={alt} loading={loading} decoding="async" />}
       {src && alive && (
         <Stage3D
           name="picture"

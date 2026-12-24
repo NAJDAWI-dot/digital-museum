@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { resolveAsset } from '../lib/assets';
+import { photo } from '../lib/assets';
 import { lockScroll, unlockScroll } from '../lib/scrollLock';
 import Stage3D from '../stage/Stage3D';
 import './GalleryWall.css';
@@ -131,7 +131,7 @@ export default function GalleryWall({ images, startIndex = 0, title, onClose }) 
             >
               <span className="gallery-wall-mat">
                 <img
-                  src={resolveAsset(src)}
+                  {...photo(src, '100vw')}
                   alt={d === 0 ? `${title} — ${t('wall.photo', { n: k + 1 })}` : ''}
                   draggable="false"
                   decoding="async"
