@@ -318,7 +318,14 @@ export const INITIAL_PROJECTS = [
     "featured": false,
     "status": "Beta",
     "coverImage": "images/p1797113400000-cover.jpg",
-    "screenshots": [],
+    "screenshots": [
+      "images/p1797113400000-shot-1.webp",
+      "images/p1797113400000-shot-2.webp",
+      "images/p1797113400000-shot-3.webp",
+      "images/p1797113400000-shot-4.webp",
+      "images/p1797113400000-shot-5.webp",
+      "images/p1797113400000-shot-6.webp"
+    ],
     "collaborators": [],
     "instructor": null
   },
