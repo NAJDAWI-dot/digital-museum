@@ -8,9 +8,9 @@ import Over from './Over';
 import './Quick.css';
 
 // The three to show someone with half a minute: the site 51 teams used, the
-// vaccine box and the sumo robot. If one is ever removed, the next exhibit
+// vaccine box and the second sumo robot. If one is ever removed, the next exhibit
 // with a result on its plaque takes its place.
-const BEST = ['p1797112800000', 'p1783455970646', 'p1782930214093'];
+const BEST = ['p1797112800000', 'p1783455970646', 'p1790362723639'];
 
 export default function Quick({ onClose, onOpen }) {
   const { t } = useTranslation();

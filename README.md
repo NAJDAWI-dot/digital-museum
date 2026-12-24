@@ -122,7 +122,8 @@ object in `src/stage/parts.js`; a skill without one is simply left off the bench
 Photos are kept full size in `public/images/`; each build makes the smaller
 copies that pages actually load (`scripts/light-photos.mjs`). An exhibit with a
 `video` (a YouTube link, or a link to an .mp4, set under Media in the editor)
-shows it in its room, and the film offers the sumo robot's after the match.
+shows it in its room, and the film offers a sumo robot's after the match. Clips kept in the
+repository live in `public/videos/`.
 
 The film stays closed for visitors who prefer reduced motion or save data, on
 devices without a graphics card, and for links to an exhibit. It plays once per

@@ -768,6 +768,12 @@ const CHECKS = {
     await page.locator('.exhibit-room').waitFor();
     ctx.expect(await page.locator('.room-video').count() === 0, 'an empty place for a video shows');
     ctx.expect(await page.locator('.exhibit-room .robot-door').count() > 0, 'the robot cannot be taken apart from its exhibit');
+    const real = await ctx.open('en', { hash: '#exhibit-p1790362723639' });
+    const clip = real.locator('.room-video video');
+    await clip.waitFor();
+    ctx.expect(await clip.evaluate(v => new Promise(r => { v.onloadedmetadata = () => r(v.duration > 5); v.onerror = () => r(false); v.preload = 'metadata'; v.load(); setTimeout(() => r(false), 8000); })) || !await real.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"')), 'the match does not load');
+    const got = await real.request.get(await clip.evaluate(v => v.src));
+    ctx.expect(got.ok() && got.headers()['content-type'] === 'video/mp4', 'the clip is not there');
     const withVideo = url => c => c.addInitScript(([draft]) => localStorage.setItem('arch_museum_projects_v2', draft), [draftWith(url)]);
     const tube = await ctx.open('en', { hash: '#exhibit-p1782930214093', prepare: withVideo('https://youtu.be/abcdefghijk') });
     await tube.route(/youtube/, r => r.fulfill({ status: 200, contentType: 'text/html', body: '' }));

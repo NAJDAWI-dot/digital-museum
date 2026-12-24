@@ -4,6 +4,7 @@ import { SCREENS, screenSpan, yearSpan } from './cut';
 import { isRealLink, photoAt } from '../lib/assets';
 
 const SUMO = 'p1782930214093';
+const SUMO_2 = 'p1790362723639';
 const VACCINE = 'p1783455970646';
 
 // Who recorded what is heard; the licences ask for the first two names.
@@ -16,6 +17,8 @@ const unique = (names) => {
 
 export function writeScript({ projects, timeline, volunteering, settings }, t) {
   const exhibit = (id) => projects.find((p) => p.id === id);
+  // A sumo match on film, whichever of the robots fought it.
+  const match = [exhibit(SUMO), exhibit(SUMO_2)].find((p) => p?.video);
   const shown = projects.filter((p) => p.coverImage);
   const web = shown.filter((p) => p.category === 'Web Application').slice(0, SCREENS.length);
   const built = shown.filter((p) => p.category !== 'Web Application');
@@ -39,7 +42,7 @@ export function writeScript({ projects, timeline, volunteering, settings }, t) {
     line(0.522, 0.57, 'search'),
     line(0.578, 0.628, 'attack'),
     // With a real match on film, this is the moment to offer it.
-    { ...line(0.655, 0.697, 'out', exhibit(SUMO)?.video ? exhibit(SUMO) : undefined), action: 'film.real' },
+    { ...line(0.655, 0.697, 'out', match), action: 'film.real' },
     line(0.79, 0.848, 'museum'),
     line(0.911, 0.943, 'vaccine', exhibit(VACCINE)),
     ...web.map((p, i) => {

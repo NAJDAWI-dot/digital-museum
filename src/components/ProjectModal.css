@@ -238,3 +238,4 @@ a.modal-collab-name:hover { color: var(--gold); }
 
 /* The exhibit filmed for real */
 .room-video { max-width: 860px; margin-inline: auto; }
+.room-video + .room-column { margin-top: 2.25rem; }
