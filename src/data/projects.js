@@ -2840,7 +2840,8 @@ export const SITE_SETTINGS = {
     "updatedAt": "2026-12-12T21:30:00.000Z"
   },
   "goatcounterSiteCode": "najdawi",
-  "elevenlabsVoiceId": "SAz9YHcvj6GT2YYXdXww"
+  "elevenlabsVoiceId": "SAz9YHcvj6GT2YYXdXww",
+  "portrait": "images/x-d0445f6f3fd5.jpg"
 };
 
 export const INITIAL_TIMELINE = [
