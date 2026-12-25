@@ -1,4 +1,3 @@
-{"ts":"2026-07-28T22:39:26Z","site":"ok","db":"ok","counters":"ok","runner":"ok","ttfb":0.132046}
 {"ts":"2026-07-29T01:04:52Z","site":"ok","db":"ok","counters":"ok","runner":"ok","ttfb":0.041769}
 {"ts":"2026-07-29T04:51:57Z","site":"ok","db":"ok","counters":"ok","runner":"down","ttfb":0.031862}
 {"ts":"2026-07-29T08:08:49Z","site":"ok","db":"ok","counters":"ok","runner":"ok","ttfb":0.027113}
@@ -998,3 +997,4 @@
 {"ts":"2026-12-24T11:55:05Z","site":"ok","db":"ok","counters":"down","runner":"down","ttfb":0.039044}
 {"ts":"2026-12-24T19:13:18Z","site":"ok","db":"ok","counters":"down","runner":"down","ttfb":0.082189}
 {"ts":"2026-12-24T23:45:08Z","site":"ok","db":"ok","counters":"down","runner":"down","ttfb":0.050438}
+{"ts":"2026-12-25T06:55:16Z","site":"ok","db":"ok","counters":"down","runner":"down","ttfb":0.014613}
