@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2027-01-01T20:27:13Z",
+  "checkedAt": "2027-01-02T01:36:45Z",
   "site": "ok",
   "db": "ok",
   "counters": "down",
   "runner": "down",
-  "siteTtfb": 0.112504,
+  "siteTtfb": 0.170877,
   "links": "ok",
   "vr": "drift",
   "backupAt": "2027-01-01T11:21:43Z"
